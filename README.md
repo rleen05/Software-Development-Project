@@ -31,21 +31,22 @@ From the repo root (`team-project-calendar-planner/`):
 ### 1. Compile
 
 **Windows(powershell/CMD):**
-```powershell
+```powershell```
 javac -d overbooked\out overbooked\src\overbooked\*.java
 # ```
 
 **Mac/Linux(Terminal):**
+```linux```
 javac -d overbooked/out overbooked/src/overbooked/*.java
 
 ### 2. Run
 
 **Windows(powershell/CMD):**
-```powershell
+```powershell```
 java -cp overbooked\out overbooked.Main
 
 **Mac/Linux(Terminal):**
-```Linux
+```Linux```
 java -cp overbooked/out overbooked.Main
 
 ## Data Notes
@@ -59,3 +60,4 @@ users/<username>/tasks.csv and users/<username>/events.csv can be added later.
 
 
 You don’t need to create these files manually.
+
