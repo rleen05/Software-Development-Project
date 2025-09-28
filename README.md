@@ -43,12 +43,14 @@ javac -d overbooked/out overbooked/src/overbooked/*.java
 ### 2. Run
 
 **Windows(powershell/CMD):**
-```powershell```
+```powershell
 java -cp overbooked\out overbooked.Main
+```
 
 **Mac/Linux(Terminal):**
-```Linux```
+```Linux
 java -cp overbooked/out overbooked.Main
+```
 
 ## Data Notes
 The program creates files in overbooked/data/ automatically:
@@ -61,5 +63,6 @@ users/<username>/tasks.csv and users/<username>/events.csv can be added later.
 
 
 You don’t need to create these files manually.
+
 
 
