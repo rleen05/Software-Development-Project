@@ -11,16 +11,19 @@ Each user can create an account, keep a private journal, and share calendar even
 ```
 team-project-calendar-planner/
 ├─ overbooked/ ← main project folder
-│ ├─ data/ ← runtime storage (`created automatically`)
+│ ├─ data/ ← runtime storage (created automatically)
 │ |
-│ ├─ resources/ ← design assets (`FXML, CSS, images`)
+│ ├─ resources/ ← design assets (FXML, CSS, images)
 | |
 │ ├─ src/ ← Java source root
-│ │ └─ overbooked/ ← Java package folder (`package overbooked;`)
+│ │ └─ overbooked/ ← Java package folder (package overbooked;)
+│ │   │ Events.java
+│ │   │ CalendarManager.java
+│ │   
 │ │
 │ └─ out/ ← compiler output (`created by javac -d`)
 │
-├─ team-project-calendar-planner.wiki/ ← project wiki (`managed separately`)
+├─ team-project-calendar-planner.wiki/ ← project wiki (managed separately)
 └─ README.md ← this file
 ```
 
@@ -64,6 +67,7 @@ users/<username>/tasks.csv and users/<username>/events.csv can be added later.
 
 
 You don’t need to create these files manually.
+
 
 
 
