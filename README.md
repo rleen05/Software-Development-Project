@@ -25,7 +25,7 @@ team-project-calendar-planner/
 │ │   ├─ Task.java
 │ │   └─ TaskManager.java
 │ │
-│ └─ out/ ← compiler output (`created by javac -d`)
+│ └─ out/ ← compiler output (created by javac -d)
 │
 ├─ team-project-calendar-planner.wiki/ ← project wiki (managed separately)
 └─ README.md ← this file
@@ -71,6 +71,7 @@ users/<username>/tasks.csv and users/<username>/events.csv can be added later.
 
 
 You don’t need to create these files manually.
+
 
 
 
