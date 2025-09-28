@@ -1,6 +1,7 @@
 package overbooked;
 
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter; //alex, i am changing the time format
 import java.util.UUID;
 
 public class Event {
@@ -55,14 +56,14 @@ public class Event {
 
     @Override
     public String toString() {
-        return "Event{" +
-                "id=" + id +
-                ", title='" + title + '\'' +
-                ", start=" + start +
-                ", end=" + end +
-                ", category='" + category + '\'' +
-                ", shareable=" + shareable +
-                ", description='" + description + '\'' +
-                '}';
+
+        //formaters for the date and time
+        DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("MM/dd/yyyy");
+        DateTimeFormatter timeFormatter = DateTimeFormatter.ofPattern("hh:mm a");
+
+        //changed the format to include the new formaters for date/time
+        return String.format("ID: %s%nTitle: %s%nDate: %s%nStart Time: %s%nEnd Time: %s%nCategory: %s%nShareable: %s%nDescription: %s%n",
+                id.toString().substring(0,8), title, start.format(dateFormatter), start.format(timeFormatter), end.format(timeFormatter),
+                category, shareable ? "Yes" : "No", description);
     }
 }
