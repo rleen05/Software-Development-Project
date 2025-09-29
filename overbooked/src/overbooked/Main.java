@@ -3,10 +3,10 @@ package overbooked;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
-public class main {
+public class Main {
     public static void main(String[] args) {
         System.out.println("Overbooked Sprint 1 demo: Caldendar + Events\n");
-
+//test for breezes branch
         //managers
         CalendarManager calendar = new CalendarManager();
         TaskManager manager = new TaskManager();
