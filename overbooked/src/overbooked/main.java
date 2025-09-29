@@ -2,16 +2,13 @@ package overbooked;
 
 import java.time.LocalDateTime;
 
-public class Main {
+public class main {
     public static void main(String[] args) {
         System.out.println("Overbooked Sprint 1 demo: Caldendar + Events\n");
 
         //managers
         CalendarManager calendar = new CalendarManager();
-        //TaskManager tasks = new TaskManager();
 
-        
-        
 
         // Sample school event
         Event event1 = new Event(
