@@ -1,14 +1,34 @@
 package overbooked;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
-public class Main {
+public class main {
     public static void main(String[] args) {
         System.out.println("Overbooked Sprint 1 demo: Caldendar + Events\n");
 
         //managers
         CalendarManager calendar = new CalendarManager();
+        TaskManager manager = new TaskManager();
 
+                // Add sample tasks
+        Task t1 = new Task("Finish Lab 1", LocalDate.now().plusDays(2), "School");
+        Task t2 = new Task("Buy groceries", LocalDate.now().minusDays(1), "Personal");
+
+        manager.addTask(t1);
+        manager.addTask(t2);
+
+        // Print all tasks
+        manager.printTasks();
+
+        // Mark one complete
+        manager.complete(t1.getId());
+        System.out.println("\nAfter completing one task:");
+        manager.printTasks();
+
+        // Show overdue tasks
+        System.out.println("\nOverdue tasks:");
+        manager.listOverdue().forEach(System.out::println);
 
         // Sample school event
         Event event1 = new Event(
