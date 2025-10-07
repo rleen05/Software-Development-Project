@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.geometry.*?>
+
+<BorderPane xmlns:fx="http://javafx.com/fxml"
+            fx:controller="overbooked.AppController"
+            styleClass="root">
+
+  <!-- Simple HBox top bar -->
+  <top>
+    <HBox spacing="8" alignment="CENTER_LEFT" styleClass="toolbar">
+      <children>
+        <MenuButton text="☰" fx:id="hamburger" mnemonicParsing="false">
+          <items>
+            <MenuItem text="Daily View"   onAction="#showDay"/>
+            <MenuItem text="Weekly View"  onAction="#showWeek"/>
+            <MenuItem text="Monthly View" onAction="#showMonth"/>
+            <SeparatorMenuItem/>
+            <MenuItem text="Journal"      onAction="#showJournal"/>
+          </items>
+        </MenuButton>
+        <Label text="Overbooked" styleClass="title"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button text="Logout" onAction="#logout"/>
+      </children>
+      <!-- give the top bar some padding using Insets -->
+      <padding>
+        <Insets top="8" right="12" bottom="8" left="12"/>
+      </padding>
+    </HBox>
+  </top>
+
+  <!-- Center: we swap views into this StackPane -->
+  <center>
+    <StackPane fx:id="content">
+      <padding>
+        <Insets top="14" right="14" bottom="14" left="14"/>
+      </padding>
+      <children>
+        <Label text="Loading..."/>
+      </children>
+    </StackPane>
+  </center>
+
+</BorderPane>

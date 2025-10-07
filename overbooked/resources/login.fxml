@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.geometry.*?>
+
+<BorderPane xmlns:fx="http://javafx.com/fxml"
+            fx:controller="overbooked.LoginController"
+            styleClass="root">
+
+  <center>
+    <VBox alignment="CENTER" spacing="12">
+      <padding>
+        <Insets top="24" right="24" bottom="24" left="24"/>
+      </padding>
+
+      <Label text="Overbooked" styleClass="title"/>
+      <Label text="Welcome Back!" styleClass="subtitle"/>
+
+      <TextField fx:id="usernameField" promptText="username" prefWidth="280"/>
+      <PasswordField fx:id="passwordField" promptText="password" prefWidth="280"/>
+
+      <HBox spacing="10" alignment="CENTER">
+        <Button text="Log In"    onAction="#onLogin"/>
+        <Button text="Register"  onAction="#onRegister"/>
+      </HBox>
+
+      <Hyperlink text="Forgot Password" onAction="#onForgot"/>
+      <Label fx:id="message" textFill="black"/>
+    </VBox>
+  </center>
+</BorderPane>

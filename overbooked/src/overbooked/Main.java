@@ -1,74 +1,89 @@
 package overbooked;
 
-import java.time.LocalDate;
-import java.time.LocalDateTime;
+import javafx.application.Application;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
+import javafx.scene.layout.StackPane;
+import javafx.stage.Stage;
 
-public class Main {
-    public static void main(String[] args) {
-        System.out.println("Overbooked Sprint 1 demo: Caldendar + Events\n");
+public class Main extends Application {
+    @Override
+    public void start(Stage stage) throws Exception {
+        FXMLLoader fxml = new FXMLLoader(Main.class.getResource("/login.fxml"));
+        Parent root = fxml.load();
+        root.getStyleClass().add("compact");
 
-//breezes branch test
-        //managers
-        CalendarManager calendar = new CalendarManager();
-        TaskManager manager = new TaskManager();
+        Scene scene = new Scene(root, 1024, 640);
+        scene.getStylesheets().add(Main.class.getResource("/application.css").toExternalForm());
 
-                // Add sample tasks
-        Task t1 = new Task("Finish Lab 1", LocalDate.now().plusDays(2), "School");
-        Task t2 = new Task("Buy groceries", LocalDate.now().minusDays(1), "Personal");
-
-        manager.addTask(t1);
-        manager.addTask(t2);
-
-        // Print all tasks
-        manager.printTasks();
-
-        // Mark one complete
-        manager.complete(t1.getId());
-        System.out.println("\nAfter completing one task:");
-        manager.printTasks();
-
-        // Show overdue tasks
-        System.out.println("\nOverdue tasks:");
-        manager.listOverdue().forEach(System.out::println);
-
-        // Sample school event
-        Event event1 = new Event(
-                "CS3710 Lecture", 
-                LocalDateTime.of(2025, 9, 29, 10, 30),
-                LocalDateTime.of(2025, 9, 29, 11,45),
-                "School", true, "weekly lecture"
-        );
-
-        calendar.addEvent(event1);
-
-        // Sample Social event
-        Event event2 = new Event(
-                "Cody and Dez's Birthday Party",
-                LocalDateTime.of(2025, 10, 5, 15,0), 
-                LocalDateTime.of(2025, 10, 5, 18,0),
-                "Social", true, "Joint birthday party"
-        );
-        calendar.addEvent(event2);
-
-        // Sample Personal event
-        Event event3 = new Event(
-                "Dr. Appointment",
-                LocalDateTime.of(2025, 10, 2, 13,0), 
-                LocalDateTime.of(2025, 10, 2, 14,0),
-                "Personal", false, "Annual check-up"
-        );
-        calendar.addEvent(event3);
-
-
-        // Demo output
-        System.out.println("\n--- Calendar Events ---");
-        calendar.printEvents();
-
-        //remove event demo
-        System.out.println("\n---Removing Event with ID: " + event1.getId() + " ---");
-        calendar.removeById(event1.getId());
-        System.out.println("\n---Calendar Events After Removal ---");
-        calendar.printEvents();
-    
+        stage.setTitle("Overbooked");
+        stage.setScene(scene);
+        stage.show();
     }
+    public static void main(String[] args) {
+         launch(args); }
 }
+
+
+
+// import javafx.application.Application;
+// import javafx.geometry.Insets;
+// import javafx.geometry.Pos;
+// import javafx.scene.Scene;
+// import javafx.scene.control.*;
+// import javafx.scene.layout.*;
+// import javafx.stage.Stage;
+
+// public class Main extends Application {
+//     @Override
+//     public void start(Stage stage) {
+//         // Root background is handled by CSS (.root in application.css)
+//         StackPane root = new StackPane();
+//         root.getStyleClass().add("root");
+
+//         // --- Title + subtitle ---
+//         Label appTitle = new Label("Overbooked");
+//         appTitle.getStyleClass().add("title");
+
+//         Label subtitle = new Label("Welcome Back!");
+//         subtitle.getStyleClass().add("subtitle");
+
+//         // --- Inputs ---
+//         TextField username = new TextField();
+//         username.setPromptText("Username");
+//         username.getStyleClass().add("input");
+
+//         PasswordField password = new PasswordField();
+//         password.setPromptText("Password");
+//         password.getStyleClass().addAll("input", "password");
+
+//         // --- Links row ---
+//         Hyperlink newUser = new Hyperlink("New User?");
+//         Hyperlink forgot = new Hyperlink("Forgot Password");
+//         newUser.getStyleClass().add("muted-link");
+//         forgot.getStyleClass().add("muted-link");
+
+//         HBox links = new HBox(newUser, new Label("  |  "), forgot);
+//         links.setAlignment(Pos.CENTER);
+
+//         // Stack it all in a VBox
+//         VBox card = new VBox(18, appTitle, subtitle, username, password, links);
+//         card.setAlignment(Pos.TOP_CENTER);
+//         card.setPadding(new Insets(50, 24, 24, 24));
+//         card.setMaxWidth(900); // keeps it centered and tidy on wide screens
+
+//         root.getChildren().add(card);
+
+//         Scene scene = new Scene(root, 1280, 720);
+
+//         // Load CSS
+//         scene.getStylesheets().add(
+//             Main.class.getResource("resources/application.css").toExternalForm()
+//         );
+
+//         stage.setTitle("Overbooked");
+//         stage.setScene(scene);
+//         stage.show();
+//     }
+
