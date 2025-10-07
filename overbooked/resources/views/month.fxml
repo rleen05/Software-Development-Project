@@ -1,0 +1,8 @@
+<!-- Views/month -->
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.*?>
+<VBox xmlns:fx="http://javafx.com/fxml" spacing="10">
+  <Label text="Monthly View" styleClass="subtitle"/>
+  <Label text="(Show month grid with events)"/>
+</VBox>

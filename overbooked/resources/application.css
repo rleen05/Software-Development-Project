@@ -95,3 +95,103 @@
 .small-text { -fx-font-size: 11px; }
 .serif { -fx-font-family: "Times New Roman", Georgia, serif; }
 .mono { -fx-font-family: "Consolas", "Courier New", monospace; }
+
+
+/* ---------- Login page typography ---------- */
+
+.title {
+  -fx-font-size: 120px;
+  -fx-font-weight: 800;
+  -fx-text-fill: white;
+  -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.55), 12, 0.25, 0, 3);
+  -fx-padding: 0 0 8 0;
+}
+
+
+.subtitle {
+  -fx-font-size: 48px;
+  -fx-font-weight: 700;
+  -fx-text-fill: #F4E7FF;
+  -fx-padding: 0 0 28 0;
+}
+
+/* ---------- Inputs ---------- */
+.input {
+  -fx-pref-width: 820px;         /* wide pill inputs like the mockup */
+  -fx-padding: 18 24;
+  -fx-font-size: 28px;
+  -fx-text-fill: #2A1544;
+
+  -fx-background-color: rgba(206, 160, 255, 0.85);
+  -fx-background-insets: 0;
+  -fx-background-radius: 18;
+  -fx-border-radius: 18;
+  -fx-border-color: #7A3EF0;
+  -fx-border-width: 4;
+
+  -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.25), 10, 0.2, 0, 2);
+}
+.input:focused {
+  -fx-border-color: #B08CFF;
+  -fx-background-color: rgba(220, 180, 255, 0.92);
+}
+
+/* ---------- Links & helper text ---------- */
+.muted-link {
+  -fx-text-fill: #F4E7FF;
+  -fx-underline: true;
+  -fx-font-size: 22px;
+}
+.muted-link:hover { -fx-text-fill: white; }
+
+/* ---------- Buttons (optional polish) ---------- */
+.button {
+  -fx-padding: 10 22;
+  -fx-font-size: 18px;
+  -fx-font-weight: 700;
+  -fx-background-radius: 12;
+  -fx-background-color: rgba(255,255,255,0.15);
+  -fx-text-fill: white;
+  -fx-border-color: rgba(255,255,255,0.35);
+  -fx-border-width: 1.5;
+}
+.button:hover {
+  -fx-background-color: rgba(255,255,255,0.25);
+}
+
+/* Login feedback label (fx:id="message") */
+#message {
+  -fx-text-fill: white;          /* brighter text */
+  -fx-font-size: 22px;           /* bigger */
+  -fx-font-weight: 700;          /* bolder */
+  -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.55), 10, 0.25, 0, 2); /* contrast */
+  -fx-padding: 6 0 0 0;
+}
+
+
+/* Compact mode — gently smaller typography & inputs */
+.compact .title     { -fx-font-size: 86px; }
+.compact .subtitle  { -fx-font-size: 36px; }
+
+.compact .input {
+  -fx-pref-width: 640px;   /* was 820 */
+  -fx-font-size: 22px;     /* was ~28 */
+  -fx-padding: 14 18;      /* slightly tighter */
+  -fx-border-width: 3;     /* slightly thinner */
+}
+
+/* tighten spacing on the vertical stack */
+.compact .vbox-tight > * {
+  -fx-margin: 6 0 6 0;
+}
+
+/* message label still readable but smaller */
+.compact #message {
+  -fx-font-size: 18px;
+}
+
+/* optional: constrain the card width more */
+.compact .card {
+  -fx-max-width: 720px; /* keep content from stretching edge-to-edge */
+}
+
