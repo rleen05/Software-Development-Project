@@ -5,10 +5,12 @@ import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 import javafx.fxml.FXMLLoader;
+
+import java.nio.file.Paths;
+
 import javafx.event.ActionEvent;
 import javafx.scene.Node;
 import javafx.scene.Parent;
-import javafx.scene.Scene;
 
 public class LoginController {
 
@@ -21,39 +23,54 @@ public class LoginController {
         String u = usernameField.getText();
         String p = passwordField.getText();
 
-        // TODO: replace with your real auth logic
-        boolean ok = (u != null && !u.isBlank() && p != null && !p.isBlank());
+        if (u == null || u.isBlank() || p == null || p.isBlank()) {
+            message.setText("Please enter username and password.");
+            return;
+        }
 
-        if (ok) {
-            try {
-                Parent appRoot = FXMLLoader.load(getClass().getResource("/appShell.fxml"));
-                ((Node)e.getSource()).getScene().setRoot(appRoot);
-                // Option A: reuse the current Scene and just swap the root:
-                Scene scene = ((Node)e.getSource()).getScene();
-                scene.setRoot(appRoot);
+        try {
+            UserStore store = new UserStore(Paths.get("data"));
+            User user = store.find(u);
 
-                // Option B: make a new Scene (if you prefer):
-                // Stage stage = (Stage)((Node)e.getSource()).getScene().getWindow();
-                // Scene scene = new Scene(appRoot, 1024, 640);
-                // scene.getStylesheets().add(getClass().getResource("/application.css").toExternalForm());
-                // stage.setScene(scene);
-
-            } catch (Exception ex) {
-                ex.printStackTrace();
-                message.setText("Failed to open app.");
+            if (user == null) {
+                message.setText("User does not exist. Please register.");
+                return;
             }
-        } else {
-            message.setText("Invalid username or password.");
+
+            if (!PasswordUtil.verifyPassword(p, user.getPasswordHash())) {
+                message.setText("Invalid password.");
+                return;
+            }
+
+            // Login successful → switch to app
+            Parent appRoot = FXMLLoader.load(getClass().getResource("/overbooked/appShell.fxml"));
+            ((Node)e.getSource()).getScene().setRoot(appRoot);
+
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            message.setText("Login failed due to an error.");
+        }
+    }
+
+    @FXML
+    private void onForgot(ActionEvent e) {
+        try {
+            Parent resetRoot = FXMLLoader.load(getClass().getResource("reset_password.fxml"));
+            ((Node)e.getSource()).getScene().setRoot(resetRoot);
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            message.setText("Failed to open reset password page.");
         }
     }
 
     @FXML
     private void onRegister(ActionEvent e) {
-        message.setText("Registration not implemented yet.");
-    }
-
-    @FXML
-    private void onForgot(ActionEvent e) {
-        message.setText("Password reset not implemented yet.");
+        try {
+            Parent registerRoot = FXMLLoader.load(getClass().getResource("register.fxml"));
+            ((Node)e.getSource()).getScene().setRoot(registerRoot);
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            message.setText("Failed to open registration page.");
+        }
     }
 }

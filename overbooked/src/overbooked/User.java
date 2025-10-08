@@ -1,11 +1,13 @@
 package overbooked;
 
+import java.io.IOException;
 import java.time.Instant;
+import java.util.Locale;
 import java.util.Objects;
 
 public class User {
     private final String username;
-    private final String passwordHash; // "saltBase64:hashBase64"
+    private String passwordHash; // "saltBase64:hashBase64"
     private final Instant createdAt;
 
     public User(String username, String passwordHash, Instant createdAt) {
@@ -17,6 +19,11 @@ public class User {
     public String getUsername() { return username; }
     public String getPasswordHash() { return passwordHash; }
     public Instant getCreatedAt() { return createdAt; }
+
+
+   public void setPasswordHash(String newHash) {
+       this.passwordHash = newHash;
+   }
 
     // CSV: username,passwordHash,createdAtEpoch
     public String toCsv() {
@@ -35,5 +42,16 @@ public class User {
         return Objects.equals(username, ((User) o).username);
     }
 
-    @Override public int hashCode() { return Objects.hash(username); }
+    @Override
+    public int hashCode() {
+        return Objects.hash(username);
+    }
+
+    @Override
+    public String toString() {
+        return "User{" +
+              "username='" + username + '\'' +
+              ", createdAt=" + createdAt +
+              '}';
+    }
 }

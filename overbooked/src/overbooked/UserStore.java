@@ -81,4 +81,31 @@ public class UserStore {
         byName.put(key, u);
         return u;
     }
+
+    /**
+     * Updates an existing user's password and rewrites the entire CSV file.
+     */
+    public synchronized void updatePassword(String username, String newRawPassword) {
+        User user = find(username);
+        if (user == null) {
+            throw new IllegalStateException("User not found");
+        }
+
+        // re-hash password
+        String newHash = PasswordUtil.hashPassword(newRawPassword);
+        user.setPasswordHash(newHash);
+        save();
+    }
+
+    /** Rewrites the users.csv file from memory. */
+    private synchronized void save() {
+        try (BufferedWriter bw = Files.newBufferedWriter(csv, StandardCharsets.UTF_8)) {
+            for (User u : byName.values()) {
+                bw.write(u.toCsv());
+                bw.newLine();
+            }
+        } catch (IOException e) {
+            throw new UncheckedIOException("Failed to save users", e);
+        }
+    }
 }

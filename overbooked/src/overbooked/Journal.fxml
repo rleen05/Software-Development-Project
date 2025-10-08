@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.geometry.*?>
+
+<BorderPane xmlns:fx="http://javafx.com/fxml"
+            fx:controller="overbooked.JournalController"
+            styleClass="root">
+
+    <center>
+        <VBox spacing="12">
+            <padding>
+                <Insets top="20" right="20" bottom="20" left="20"/>
+            </padding>
+
+            <!-- Title -->
+            <Label text="My Journal" styleClass="title"/>
+
+            <!-- Date + Mood -->
+            <HBox spacing="10">
+                <DatePicker fx:id="datePicker"/>
+                <TextField fx:id="moodField" promptText="Mood (1-5)"/>
+            </HBox>
+
+            <!-- Journal Note -->
+            <TextArea fx:id="noteArea"
+                      promptText="Write your note here..."
+                      prefRowCount="8"
+                    />
+
+            <!-- Buttons -->
+            <HBox spacing="10">
+                <Button text="Add Entry" onAction="#onAdd"/>
+                <Button text="Edit Selected" onAction="#onAdd"/> <!-- reuse onAdd for edit mode -->
+                <Button text="Delete Selected" onAction="#onDelete"/>
+            </HBox>
+
+            <!-- List of Entries -->
+            <ListView fx:id="journalList" prefHeight="220"/>
+
+            <!-- Message Label -->
+            <Label fx:id="message" style="-fx-text-fill: #555;"/>
+        </VBox>
+    </center>
+
+</BorderPane>

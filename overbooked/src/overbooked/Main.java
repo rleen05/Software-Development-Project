@@ -10,12 +10,15 @@ import javafx.stage.Stage;
 public class Main extends Application {
     @Override
     public void start(Stage stage) throws Exception {
-        FXMLLoader fxml = new FXMLLoader(Main.class.getResource("/login.fxml"));
+        // System.out.println("FXML Path: " + Main.class.getResource("/login.fxml"));
+        System.out.println("FXML Path: " + Main.class.getResource("/overbooked/login.fxml"));
+
+        FXMLLoader fxml = new FXMLLoader(Main.class.getResource("/overbooked/login.fxml"));
         Parent root = fxml.load();
         root.getStyleClass().add("compact");
 
         Scene scene = new Scene(root, 1024, 640);
-        scene.getStylesheets().add(Main.class.getResource("/application.css").toExternalForm());
+        scene.getStylesheets().add(Main.class.getResource("/overbooked/application.css").toExternalForm());
 
         stage.setTitle("Overbooked");
         stage.setScene(scene);

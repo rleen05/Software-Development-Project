@@ -1,0 +1,29 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        
+        {
+            "type": "java",
+            "name": "FXMain",
+            "request": "launch",
+            "mainClass": "overbooked.FXMain",
+            "projectName": "overbooked_8b3bff39",
+            "vmArgs": "--module-path /Users/r-leenbarragan/Documents/javafx-sdk-24.0.1/lib --add-modules javafx.controls,javafx.fxml"
+        {
+            "type": "java",
+            "name": "LoginApp",
+            "request": "launch",
+            "mainClass": "overbooked.LoginApp",
+            "projectName": "overbooked_8b3bff39",
+            "vmArgs": "--module-path /Users/r-leenbarragan/Documents/javafx-sdk-24.0.1/lib --add-modules javafx.controls,javafx.fxml"
+        },
+        {
+            "type": "java",
+            "name": "Main",
+            "request": "launch",
+            "mainClass": "overbooked.Main",
+            "projectName": "overbooked_8b3bff39",
+           "vmArgs": "--module-path /Users/r-leenbarragan/Documents/javafx-sdk-24.0.1/lib --add-modules javafx.controls,javafx.fxml"
+        }
+    ]
+}

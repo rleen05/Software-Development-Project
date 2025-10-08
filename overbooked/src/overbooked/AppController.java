@@ -3,20 +3,25 @@ package overbooked;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
+import javafx.scene.Parent;
 import javafx.scene.layout.StackPane;
 import javafx.scene.control.MenuButton;
 import javafx.event.ActionEvent;
-import javafx.scene.Parent;
 
 public class AppController {
 
     @FXML private StackPane content;
     @FXML private MenuButton hamburger;
+    private String username;
+
+    public void init(String username) {
+        this.username = username;
+    }
 
     @FXML
     public void initialize() {
-        // Default: show Month view on load
-        showMonth(null);
+        // Load default view
+        loadCenter("/views/month.fxml");
     }
 
     @FXML
@@ -29,24 +34,38 @@ public class AppController {
     private void showMonth(ActionEvent e) { loadCenter("/views/month.fxml"); }
 
     @FXML
-    private void showJournal(ActionEvent e) { loadCenter("/views/journal.fxml"); }
+    private void showJournal(ActionEvent e) {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/overbooked/Journal.fxml"));
+            Parent journalRoot = loader.load();
+
+            JournalController controller = loader.getController();
+            controller.init(username);
+
+            content.getChildren().setAll(journalRoot);
+
+        } catch (Exception ex) {
+            ex.printStackTrace();
+        }
+    }
 
     private void loadCenter(String fxmlPath) {
         try {
-            Node view = FXMLLoader.load(getClass().getResource(fxmlPath));
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/overbooked" + fxmlPath));
+            Node view = loader.load();
             content.getChildren().setAll(view);
         } catch (Exception ex) {
             ex.printStackTrace();
         }
     }
 
-@FXML
-private void logout(ActionEvent e) {
-    try {
-        Parent loginRoot = FXMLLoader.load(getClass().getResource("/login.fxml")); // Parent, not Node
-        content.getScene().setRoot(loginRoot);
-    } catch (Exception ex) {
-        ex.printStackTrace();
+    @FXML
+    private void logout(ActionEvent e) {
+        try {
+            Parent loginRoot = FXMLLoader.load(getClass().getResource("/overbooked/login.fxml"));
+            content.getScene().setRoot(loginRoot);
+        } catch (Exception ex) {
+            ex.printStackTrace();
+        }
     }
-}
 }

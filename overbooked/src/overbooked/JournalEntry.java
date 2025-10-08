@@ -34,7 +34,7 @@ public class JournalEntry {
     public int getMood(){
         return mood;
     }
-    public String getNode(){
+    public String getNote(){
         return note;
     }
 
