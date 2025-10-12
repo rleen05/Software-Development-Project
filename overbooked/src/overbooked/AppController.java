@@ -7,36 +7,51 @@ import javafx.scene.Parent;
 import javafx.scene.layout.StackPane;
 import javafx.scene.control.MenuButton;
 import javafx.event.ActionEvent;
+import javafx.scene.control.Label; 
 
 public class AppController {
 
     @FXML private StackPane content;
     @FXML private MenuButton hamburger;
+    @FXML private Label titleLabel;
+
     private String username;
 
     public void init(String username) {
         this.username = username;
     }
 
+    private void setTitle(String s) {
+    if (titleLabel != null) titleLabel.setText(s);
+}
+
     @FXML
     public void initialize() {
         // Load default view
+        setTitle("Monthly Calendar"); 
         loadCenter("/views/month.fxml");
     }
 
     @FXML
-    private void showDay(ActionEvent e)   { loadCenter("/views/day.fxml"); }
+    private void showDay(ActionEvent e)   { 
+        setTitle("Daily Calendar");
+        loadCenter("/views/day.fxml"); }
 
     @FXML
-    private void showWeek(ActionEvent e)  { loadCenter("/views/week.fxml"); }
+    private void showWeek(ActionEvent e)  { 
+        setTitle("Weekly Calendar"); 
+        loadCenter("/views/week.fxml"); }
 
     @FXML
-    private void showMonth(ActionEvent e) { loadCenter("/views/month.fxml"); }
+    private void showMonth(ActionEvent e) { 
+        setTitle("Monthly Calendar");
+        loadCenter("/views/month.fxml"); }
 
     @FXML
     private void showJournal(ActionEvent e) {
+        setTitle("My Journal");
         try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/overbooked/Journal.fxml"));
+            FXMLLoader loader = new FXMLLoader(Main.class.getResource("/Journal.fxml"));
             Parent journalRoot = loader.load();
 
             JournalController controller = loader.getController();
@@ -51,7 +66,7 @@ public class AppController {
 
     private void loadCenter(String fxmlPath) {
         try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/overbooked" + fxmlPath));
+            FXMLLoader loader = new FXMLLoader(Main.class.getResource(fxmlPath));
             Node view = loader.load();
             content.getChildren().setAll(view);
         } catch (Exception ex) {
@@ -62,7 +77,7 @@ public class AppController {
     @FXML
     private void logout(ActionEvent e) {
         try {
-            Parent loginRoot = FXMLLoader.load(getClass().getResource("/overbooked/login.fxml"));
+            Parent loginRoot = FXMLLoader.load(Main.class.getResource("/login.fxml"));
             content.getScene().setRoot(loginRoot);
         } catch (Exception ex) {
             ex.printStackTrace();

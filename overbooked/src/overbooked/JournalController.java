@@ -5,7 +5,12 @@ import javafx.scene.control.*;
 import javafx.scene.input.MouseEvent;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+
+import java.io.*;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.*;
 import java.time.LocalDate;
+import java.util.List;
 
 public class JournalController {
 
@@ -15,20 +20,32 @@ public class JournalController {
     @FXML private ListView<String> journalList;
     @FXML private Label message;
 
-    private ObservableList<String> entries = FXCollections.observableArrayList();
-    private int editingIndex = -1; // -1 means not editing
+    private final ObservableList<String> entries = FXCollections.observableArrayList();
+    private int editingIndex = -1;        // -1 means not editing
 
-    private String username; // optional if you pass it from AppController
+    private String username;
+    private Path userFile;                // overbooked/data/journal/<username>.csv
 
+    /** AppController calls this right after loading the FXML. */
     public void init(String username) {
         this.username = username;
+
+        // prepare storage path
+        Path dir = Paths.get("overbooked", "data", "journal");
+        try { Files.createDirectories(dir); } catch (IOException ignore) {}
+        this.userFile = dir.resolve(username + ".csv");
+        System.out.println("Journal file = " + userFile.toAbsolutePath());
+
+        // load previously saved entries
+        loadFromDisk();
     }
 
     @FXML
     public void initialize() {
         journalList.setItems(entries);
+        datePicker.setValue(LocalDate.now());
 
-        // Allow clicking an item to load it for editing
+        // click to load for editing
         journalList.setOnMouseClicked((MouseEvent e) -> {
             String selected = journalList.getSelectionModel().getSelectedItem();
             if (selected != null) {
@@ -42,58 +59,53 @@ public class JournalController {
     @FXML
     private void onAdd() {
         LocalDate date = datePicker.getValue();
-        String mood = moodField.getText();
-        String note = noteArea.getText();
+        String mood = moodField.getText() == null ? "" : moodField.getText().trim();
+        String note = noteArea.getText() == null ? "" : noteArea.getText().trim();
 
-        if (date == null || mood.isEmpty() || note.isEmpty()) {
-            message.setText("Please fill in all fields!");
+        if (date == null || note.isEmpty()) {
+            message.setText("Pick a date and write a note.");
             return;
         }
 
-        String entry = date + " | Mood: " + mood + "\n" + note;
+        String entry = formatEntry(date, mood, note);
 
         if (editingIndex >= 0) {
-            // Update existing entry
             entries.set(editingIndex, entry);
-            message.setText("Entry updated!");
             editingIndex = -1;
+            message.setText("Entry updated!");
         } else {
-            // Add new entry
             entries.add(entry);
             message.setText("Entry added!");
         }
 
+        saveToDisk();
         clearFields();
     }
 
     @FXML
     private void onDelete() {
-        int selectedIndex = journalList.getSelectionModel().getSelectedIndex();
-        if (selectedIndex >= 0) {
-            entries.remove(selectedIndex);
-            message.setText("Entry deleted!");
-            clearFields();
-        } else {
-            message.setText("Select an entry to delete!");
-        }
+        int i = journalList.getSelectionModel().getSelectedIndex();
+        if (i < 0) { message.setText("Select an entry to delete!"); return; }
+
+        entries.remove(i);
+        saveToDisk();
+        clearFields();
+        message.setText("Entry deleted!");
     }
 
+    /* -------- helpers -------- */
+
     private void loadEntryForEditing(String entry) {
-        // Simple parsing (split by first line and rest)
         String[] parts = entry.split("\n", 2);
         if (parts.length == 2) {
-            // First line like: 2025-10-07 | Mood: 4
-            String firstLine = parts[0];
-            String note = parts[1];
-
             try {
-                String[] firstParts = firstLine.split("\\| Mood: ");
-                LocalDate date = LocalDate.parse(firstParts[0].trim());
-                String mood = firstParts[1].trim();
-
+                String first = parts[0]; // e.g. 2025-10-12 | Mood: 3
+                String[] fp = first.split("\\| Mood: ");
+                LocalDate date = LocalDate.parse(fp[0].trim());
+                String mood = fp.length > 1 ? fp[1].trim() : "";
                 datePicker.setValue(date);
                 moodField.setText(mood);
-                noteArea.setText(note);
+                noteArea.setText(parts[1]);
             } catch (Exception ex) {
                 message.setText("Error parsing entry for editing.");
             }
@@ -101,8 +113,55 @@ public class JournalController {
     }
 
     private void clearFields() {
-        datePicker.setValue(null);
+        datePicker.setValue(LocalDate.now());
         moodField.clear();
         noteArea.clear();
+    }
+
+    private String formatEntry(LocalDate date, String mood, String note) {
+        return date + " | Mood: " + (mood == null ? "" : mood) + "\n" + note;
+    }
+
+    /* ----- persistence: one entry per line as "YYYY-MM-DD|mood|note" ----- */
+
+    private void loadFromDisk() {
+        entries.clear();
+        if (userFile == null || Files.notExists(userFile)) return;
+        try (BufferedReader br = Files.newBufferedReader(userFile, StandardCharsets.UTF_8)) {
+            String line;
+            while ((line = br.readLine()) != null) {
+                // CSV-ish: date|mood|note (note may contain commas, so we use |)
+                String[] p = line.split("\\|", 3);
+                String date = p.length > 0 ? p[0].trim() : "";
+                String mood = p.length > 1 ? p[1].trim() : "";
+                String note = p.length > 2 ? p[2] : "";
+                // display format matches your editor parser
+                entries.add(date + " | Mood: " + mood + "\n" + note);
+            }
+        } catch (IOException e) {
+            e.printStackTrace();
+            message.setText("Failed to load journal.");
+        }
+    }
+
+    private void saveToDisk() {
+        if (userFile == null) return;
+        try (BufferedWriter bw = Files.newBufferedWriter(userFile, StandardCharsets.UTF_8)) {
+            for (String entry : entries) {
+                // convert display format back to pipe-delimited single line
+                String[] parts = entry.split("\n", 2);
+                String first = parts[0];                     // "YYYY-MM-DD | Mood: X"
+                String note = parts.length > 1 ? parts[1] : "";
+                String[] fp = first.split("\\| Mood: ");
+                String date = fp[0].trim();
+                String mood = fp.length > 1 ? fp[1].trim() : "";
+                // write: date|mood|note
+                bw.write(date + "|" + mood + "|" + note.replace("\n", " ").trim());
+                bw.newLine();
+            }
+        } catch (IOException e) {
+            e.printStackTrace();
+            message.setText("Failed to save journal.");
+        }
     }
 }

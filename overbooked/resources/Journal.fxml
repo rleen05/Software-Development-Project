@@ -13,8 +13,9 @@
                 <Insets top="20" right="20" bottom="20" left="20"/>
             </padding>
 
-            <!-- Title -->
-            <Label text="My Journal" styleClass="title"/>
+            <!-- Title : smaller page title -->
+            <Label fx:id="newEntryTitle" text="Add New Entry" styleClass="page-title accent"/>
+
 
             <!-- Date + Mood -->
             <HBox spacing="10">
@@ -25,7 +26,7 @@
             <!-- Journal Note -->
             <TextArea fx:id="noteArea"
                       promptText="Write your note here..."
-                      prefRowCount="8"
+                      prefRowCount="5"
                     />
 
             <!-- Buttons -->
@@ -36,7 +37,7 @@
             </HBox>
 
             <!-- List of Entries -->
-            <ListView fx:id="journalList" prefHeight="220"/>
+            <ListView fx:id="journalList" VBox.vgrow= "ALWAYS"/>
 
             <!-- Message Label -->
             <Label fx:id="message" style="-fx-text-fill: #555;"/>

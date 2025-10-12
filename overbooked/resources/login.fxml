@@ -20,8 +20,8 @@
       <PasswordField fx:id="passwordField" promptText="password" prefWidth="280"/>
 
       <HBox spacing="10" alignment="CENTER">
-        <Button text="Log In"    onAction="#onLogin"/>
-        <Button text="Register"  onAction="#onRegister"/>
+        <Button fx:id="loginButton" text="Log In" onAction="#onLogin"/>
+        <Button text="Register" onAction="#onRegister"/>
       </HBox>
 
       <Hyperlink text="Forgot Password" onAction="#onForgot"/>

@@ -53,14 +53,20 @@ public class ResetPasswordController {
         }
     }
 
-    @FXML
+   @FXML
     private void onBack(ActionEvent e) {
         try {
-            Parent loginRoot = FXMLLoader.load(getClass().getResource("login.fxml"));
-            ((Node)e.getSource()).getScene().setRoot(loginRoot);
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            message.setText("Failed to return to login page.");
+            var url = Main.class.getResource("/login.fxml");
+            System.out.println("Reset→Back loading /login.fxml => " + url);
+            if (url == null) {
+                message.setText("login.fxml not found on classpath.");
+                return;
+            }
+        Parent loginRoot = FXMLLoader.load(url);
+        ((Node) e.getSource()).getScene().setRoot(loginRoot);
+         } catch (Exception ex) {
+         ex.printStackTrace();
+         message.setText("Failed to return to login page.");
         }
     }
 }
