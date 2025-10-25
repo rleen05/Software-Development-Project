@@ -10,6 +10,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 
+import java.net.URL;
 import java.nio.file.Paths;
 
 public class LoginController {
@@ -28,6 +29,25 @@ public class LoginController {
                     .or(passwordField.textProperty().isEmpty())
             );
         }
+    }
+
+    /**
+     * Minimal helper that tries a few likely resource locations and returns the first non-null URL.
+     * Keeps behavior tolerant to different build setups (resources copied to root vs kept under resources/).
+     */
+    private URL resolveResource(String name) {
+        String[] candidates = new String[] {
+            "/" + name,                           // classpath root, e.g. /Register.fxml
+            "/resources/" + name,                 // preserved resources folder, e.g. /resources/Register.fxml
+            "/overbooked/resources/" + name,      // older package-preserved path
+            "/overbooked/" + name                 // fallback
+        };
+        for (String c : candidates) {
+            URL u = Main.class.getResource(c);
+            System.out.println("resolveResource tried: " + c + " -> " + u);
+            if (u != null) return u;
+        }
+        return null;
     }
 
     @FXML
@@ -61,7 +81,21 @@ public class LoginController {
                 return;
             }
 
-            FXMLLoader loader = new FXMLLoader(Main.class.getResource("/appShell.fxml"));
+            // ======== NEW: create TaskManager for this user and store in AppContext ========
+            // tasks path: overbooked/data/users/<username>/tasks.csv
+            var tasksPath = Paths.get("overbooked", "data", "users", u, "tasks.csv");
+            TaskManager taskManager = new TaskManager(tasksPath); // may throw IOException
+            AppContext.setTaskManager(taskManager);
+            AppContext.setCurrentUsername(u);
+            // ==========================================================================
+
+            // load app shell (use tolerant resource lookup)
+            URL appShellUrl = resolveResource("appShell.fxml");
+            if (appShellUrl == null) {
+                message.setText("Internal error: appShell.fxml not found.");
+                return;
+            }
+            FXMLLoader loader = new FXMLLoader(appShellUrl);
             Parent appRoot = loader.load();
             AppController app = loader.getController();
             app.init(u);
@@ -77,7 +111,12 @@ public class LoginController {
     @FXML
     private void onForgot(ActionEvent e) {
         try {
-            Parent resetRoot = FXMLLoader.load(Main.class.getResource("/reset_password.fxml"));
+            URL url = resolveResource("reset_password.fxml");
+            if (url == null) {
+                message.setText("Reset page missing (reset_password.fxml).");
+                return;
+            }
+            Parent resetRoot = FXMLLoader.load(url);
             ((Node) e.getSource()).getScene().setRoot(resetRoot);
         } catch (Exception ex) {
             ex.printStackTrace();
@@ -88,7 +127,12 @@ public class LoginController {
     @FXML
     private void onRegister(ActionEvent e) {
         try {
-            Parent registerRoot = FXMLLoader.load(Main.class.getResource("/Register.fxml"));
+            URL url = resolveResource("Register.fxml");
+            if (url == null) {
+                message.setText("Register page missing (Register.fxml).");
+                return;
+            }
+            Parent registerRoot = FXMLLoader.load(url);
             ((Node) e.getSource()).getScene().setRoot(registerRoot);
         } catch (Exception ex) {
             ex.printStackTrace();

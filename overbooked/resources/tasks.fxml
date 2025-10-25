@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns:fx="http://javafx.com/fxml/1" fx:controller="overbooked.TasksController">
+  <center>
+    <VBox spacing="8">
+      <padding>
+        <Insets top="8" right="8" bottom="8" left="8" />
+      </padding>
+      <HBox spacing="8">
+        <TextField fx:id="newTaskTitle" promptText="New task title..." HBox.hgrow="ALWAYS"/>
+        <DatePicker fx:id="newTaskDueDate"/>
+        <Button fx:id="addButton" text="Add" onAction="#onAdd"/>
+      </HBox>
+      <ListView fx:id="tasksListView" prefHeight="400" />
+    </VBox>
+  </center>
+  <right>
+    <!-- Updated this VBox -->
+    <VBox spacing="8" prefWidth="150"> <!-- Added prefWidth -->
+      <padding>
+        <Insets top="8" right="8" bottom="8" left="8" />
+      </padding>
+      
+      <Button fx:id="completeButton" text="Mark Complete" onAction="#onComplete" maxWidth="Infinity" />
+      <Button text="Delete" onAction="#onDelete" maxWidth="Infinity"/>
+      
+      <!-- New Progress Section -->
+      <Label text="Overall Progress:" style="-fx-font-weight: bold;"/>
+      <ProgressBar fx:id="overallProgressBar" progress="0.0" maxWidth="Infinity" />
+      <Label fx:id="overallProgressLabel" text="0 Tasks" alignment="CENTER" maxWidth="Infinity" />
+      <!-- End New Progress Section -->
+      
+    </VBox>
+  </right>
+</BorderPane>
+

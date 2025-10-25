@@ -18,6 +18,8 @@
             <MenuItem text="Monthly View" onAction="#showMonth"/>
             <SeparatorMenuItem/>
             <MenuItem text="Journal"      onAction="#showJournal"/>
+            <SeparatorMenuItem/>
+            <MenuItem text="Tasks" onAction="#showTasks"/>
           </items>
         </MenuButton>
         <Label fx:id="titleLabel" id="appTitle" text="Overbooked" styleClass="title"/>
