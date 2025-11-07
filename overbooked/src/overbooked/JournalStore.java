@@ -12,7 +12,6 @@ public class JournalStore {
     private final Map<UUID, JournalEntry> entries = new LinkedHashMap<>();
 
     public JournalStore(String username) {
-        // Ensure username is not null or blank
         if (username == null || username.isBlank()) {
             username = "default_user";
         }
@@ -51,7 +50,9 @@ public class JournalStore {
     }
 
     public synchronized List<JournalEntry> getAll() {
-        return new ArrayList<>(entries.values());
+        List<JournalEntry> list = new ArrayList<>(entries.values());
+        list.sort((a, b) -> b.getDate().compareTo(a.getDate())); // Sort DESC by date
+        return list;
     }
 
     public synchronized void add(JournalEntry entry) {
