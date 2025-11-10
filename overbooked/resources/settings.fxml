@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.geometry.*?>
+
+<VBox xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="overbooked.SettingsController"
+      fx:id="root"
+      spacing="16">
+
+  <padding>
+    <Insets top="20" right="20" bottom="20" left="20"/>
+  </padding>
+
+  <Label text="Choose colors" styleClass="page-title accent"/>
+
+  <HBox spacing="8">
+    <Label text="Background"/>
+    <ColorPicker fx:id="bgPicker"/>
+  </HBox>
+
+  <HBox spacing="8">
+    <Label text="Toolbar"/>
+    <ColorPicker fx:id="toolbarPicker"/>
+  </HBox>
+
+  <HBox spacing="8">
+    <Label text="Text"/>
+    <ColorPicker fx:id="textPicker"/>
+  </HBox>
+
+  <HBox spacing="8">
+    <Label text="Journal entries"/>
+    <ColorPicker fx:id="rowsPicker"/>
+    <CheckBox fx:id="rowsMatch" text="Match background"/>
+  </HBox>
+
+  <HBox spacing="12">
+    <Button text="Save"   onAction="#onSave"/>
+    <Button text="Cancel" onAction="#onCancel"/>
+  </HBox>
+</VBox>

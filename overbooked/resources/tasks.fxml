@@ -13,8 +13,9 @@
         <TextField fx:id="newTaskTitle" promptText="New task title..." HBox.hgrow="ALWAYS"/>
         <DatePicker fx:id="newTaskDueDate" prefWidth="120" promptText="Date"/>
         
-        <!-- This is line 16. Ensure it's exactly like this. -->
-        <TextField fx:id="newTaskTime" promptText="HH:mm (24h)" prefWidth="100"/>
+        <ComboBox fx:id="newTaskTime" promptText="Time" prefWidth="120"/>
+        
+        <ComboBox fx:id="newTaskCategory" promptText="Category" prefWidth="120"/>
         
         <Button fx:id="addButton" text="Add" onAction="#onAdd"/>
       </HBox>

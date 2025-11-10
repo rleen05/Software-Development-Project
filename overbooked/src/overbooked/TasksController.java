@@ -1,7 +1,8 @@
 package overbooked;
 
+// --- ALL IMPORTS ---
 import javafx.application.Platform;
-import javafx.collections.FXCollections;
+import javafx.collections.FXCollections; 
 import javafx.concurrent.Task;
 import javafx.fxml.FXML;
 import javafx.geometry.Pos;
@@ -10,51 +11,86 @@ import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
-
+import java.io.IOException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
+import java.util.ArrayList; 
 import java.util.Comparator;
 import java.util.List;
+// --- END IMPORTS ---
 
 public class TasksController {
-    @FXML private ListView<overbooked.Task> tasksListView; // Use full name
+    @FXML private ListView<overbooked.Task> tasksListView;
     @FXML private TextField newTaskTitle;
     @FXML private DatePicker newTaskDueDate;
-    
-    // --- NEW FXML FIELD ---
-    @FXML private TextField newTaskTime;
-    // --- END NEW FXML FIELD ---
-    
+    @FXML private ComboBox<String> newTaskTime; 
+    @FXML private ComboBox<String> newTaskCategory; 
     @FXML private Button addButton;
     @FXML private Button completeButton;
-    
-    // --- UPDATED FXML PROPERTIES ---
     @FXML private ProgressBar overallProgressBar;
     @FXML private Label overallProgressLabel;
-    // --- END UPDATED FXML PROPERTIES ---
 
     private TaskManager manager;
     private final DateTimeFormatter df = DateTimeFormatter.ISO_LOCAL_DATE;
 
-    /**
-     * Sorter:
-     * 1. Incomplete tasks before completed tasks.
-     * 2. Sort by due date (nulls last).
-     * 3. Sort by title.
-     */
+    // Sorter: Incomplete first, then by due date, then by title
     private final Comparator<overbooked.Task> taskComparator =
         Comparator.comparing(overbooked.Task::isCompleted)
                   .thenComparing(overbooked.Task::getDueDate, Comparator.nullsLast(Comparator.naturalOrder()))
                   .thenComparing(overbooked.Task::getTitle);
 
+    // --- NEW INIT METHOD (FIX for error 10-11) ---
+    /**
+     * This is called by AppController to give this controller the TaskManager.
+     * This replaces AppContext.getTaskManager().
+     */
+    public void init(TaskManager tm) {
+        if (this.manager != null) {
+            return; // Already initialized
+        }
+        this.manager = tm;
+
+        // Now that we have the manager, load the tasks
+        if (manager != null) {
+            loadTasksAsync();
+        } else {
+            overallProgressLabel.setText("Error: Manager not found");
+        }
+    }
+    // --- END ---
+    
     @FXML
     public void initialize() {
-        manager = AppContext.getTaskManager();
+        // --- REMOVED AppContext CALL (FIX for error 10-11) ---
+        // manager = AppContext.getTaskManager(); // <-- REMOVED
+        // --- END ---
+        
+        // --- POPULATE CATEGORY COMBOBOX ---
+        if (newTaskCategory != null) {
+            newTaskCategory.setItems(FXCollections.observableArrayList(
+                "General", "Work", "Personal", "Social", "Homework"
+            ));
+            newTaskCategory.setValue("General"); // Set default
+        }
+        // --- END ---
 
-        // --- ListCell Factory (No Changes) ---
+        // --- POPULATE TIME COMBOBOX ---
+        if (newTaskTime != null) {
+            List<String> times = new ArrayList<>();
+            times.add("Time"); // Default prompt text
+            for (int h = 0; h < 24; h++) {
+                times.add(String.format("%02d:00", h));
+                times.add(String.format("%02d:30", h));
+            }
+            newTaskTime.setItems(FXCollections.observableArrayList(times));
+            newTaskTime.setValue("Time"); // Set default
+        }
+        // --- END ---
+
+        // --- ListCell Factory ---
         tasksListView.setCellFactory(list -> new ListCell<>() {
             private final ComboBox<Integer> progressCombo = new ComboBox<>(
                 FXCollections.observableArrayList(0, 25, 50, 75, 100)
@@ -62,33 +98,31 @@ public class TasksController {
             private final ProgressBar progressBar = new ProgressBar();
             private final Label titleLabel = new Label();
             private final Label dueLabel = new Label();
-            private final VBox textVBox = new VBox(titleLabel, dueLabel);
+            private final VBox textVBox = new VBox(2, titleLabel, dueLabel);
             private final HBox layout = new HBox(5, progressCombo, progressBar, textVBox);
             private overbooked.Task currentTask;
             private boolean isUpdating = false;
             
-            // --- NEW FORMATTER FOR TIME ---
             private final DateTimeFormatter dtf = DateTimeFormatter.ofPattern("yyyy-MM-dd 'at' HH:mm");
 
 
             {
                 titleLabel.setStyle("-fx-font-weight: bold;");
+                dueLabel.setStyle("-fx-text-fill: gray;");
+                progressBar.setPrefWidth(100);
+                progressCombo.setPrefWidth(70);
                 layout.setAlignment(Pos.CENTER_LEFT);
                 HBox.setHgrow(textVBox, Priority.ALWAYS);
-                progressBar.setPrefWidth(100);
-                progressCombo.setPrefWidth(80);
 
                 progressCombo.setOnAction(e -> {
-                    if (currentTask != null && !isUpdating) {
-                        try {
-                            Integer selectedProgress = progressCombo.getValue();
-                            if (selectedProgress != null) {
-                                manager.setProgress(currentTask.getId(), selectedProgress);
-                                refreshList();
-                            }
-                        } catch (Exception ex) {
-                            ex.printStackTrace();
-                        }
+                    if (isUpdating || currentTask == null) return;
+                    int newProgress = progressCombo.getValue();
+                    try {
+                        manager.setProgress(currentTask.getId(), newProgress);
+                        progressBar.setProgress(newProgress / 100.0);
+                        updateOverallProgress(); 
+                    } catch (IOException ex) {
+                        ex.printStackTrace();
                     }
                 });
             }
@@ -96,31 +130,29 @@ public class TasksController {
             @Override
             protected void updateItem(overbooked.Task task, boolean empty) {
                 super.updateItem(task, empty);
-                isUpdating = true;
-                this.currentTask = task; 
+                currentTask = task; 
 
                 if (empty || task == null) {
                     setText(null);
                     setGraphic(null);
                 } else {
+                    isUpdating = true; 
                     progressCombo.setValue(task.getProgress());
+                    isUpdating = false;
+                    
                     progressBar.setProgress(task.getProgress() / 100.0);
                     if (task.isCompleted()) {
-                        progressBar.setStyle("-fx-accent: #28a745;"); // Green
-                    } else if (task.isOverdue()) {
-                        progressBar.setStyle("-fx-accent: #dc3545;"); // Red
+                        progressBar.setStyle("-fx-accent: green;");
                     } else {
-                        progressBar.setStyle("-fx-accent: #007bff;"); // Blue
+                        progressBar.setStyle("-fx-accent: #007bff;"); 
                     }
+                    
                     titleLabel.setText(task.getTitle());
                     
-                    // --- FIX 2: UPDATED DISPLAY LOGIC ---
                     String dueText = "No due date";
                     if (task.getScheduledFor() != null) {
-                        // If we have a specific time, show it
                         dueText = "Due: " + task.getScheduledFor().format(dtf);
                     } else if (task.getDueDate() != null) {
-                        // Otherwise, fall back to just the date
                         dueText = "Due: " + task.getDueDate().format(df);
                     }
                     dueLabel.setText(dueText);
@@ -130,12 +162,10 @@ public class TasksController {
                     } else {
                         dueLabel.setStyle("-fx-text-fill: gray;");
                     }
-                    // --- END FIX 2 ---
                     
                     setGraphic(layout);
                     setText(null);
                 }
-                isUpdating = false;
             }
         });
         // --- End ListCell Factory ---
@@ -145,30 +175,30 @@ public class TasksController {
             if (e.getClickCount() == 2) {
                 overbooked.Task sel = tasksListView.getSelectionModel().getSelectedItem();
                 if (sel != null) {
-                    System.out.println("Editing task (not implemented): " + sel.getTitle());
+                    try {
+                        if (!sel.isCompleted()) manager.markComplete(sel.getId());
+                        else manager.markIncomplete(sel.getId());
+                        refreshList(); 
+                    } catch (Exception ex) { ex.printStackTrace(); }
                 }
             }
         });
 
         // --- ASYNC LOADING ---
-        if (manager != null) {
-            loadTasksAsync();
-        } else {
-            overallProgressLabel.setText("Error: Manager not initialized.");
-        }
+        // Loading is now started from the init() method,
+        // so we don't do anything here.
+        // --- END ---
     }
 
     private void loadTasksAsync() {
-        overallProgressLabel.setText("Loading tasks...");
-        overallProgressBar.setProgress(ProgressBar.INDETERMINATE_PROGRESS); // Show loading
-        tasksListView.setVisible(false);
+        overallProgressLabel.setText("Loading...");
+        overallProgressBar.setProgress(ProgressBar.INDETERMINATE_PROGRESS); 
+        tasksListView.setVisible(false); 
 
         javafx.concurrent.Task<List<overbooked.Task>> loadTask = new javafx.concurrent.Task<>() {
             @Override
             protected List<overbooked.Task> call() throws Exception {
-                System.out.println("Loading tasks from file on background thread...");
-                manager.loadFromFile();
-                System.out.println("...done loading tasks.");
+                manager.loadFromFile(); 
                 List<overbooked.Task> tasks = manager.listTasks();
                 tasks.sort(taskComparator); 
                 return tasks;
@@ -179,15 +209,15 @@ public class TasksController {
             List<overbooked.Task> tasks = loadTask.getValue();
             tasksListView.getItems().setAll(tasks);
             bindToManagerListeners();
-            updateOverallProgress(); // <-- Renamed
+            updateOverallProgress(); 
             tasksListView.setVisible(true);
         });
 
         loadTask.setOnFailed(e -> {
             overallProgressLabel.setText("Error: Failed to load tasks.");
-            overallProgressBar.setProgress(0.0); // Show 0 on fail
-            tasksListView.setVisible(true);
-            loadTask.getException().printStackTrace();
+            tasksListView.setVisible(true); 
+            overallProgressBar.setProgress(0);
+            loadTask.getException().printStackTrace(); 
         });
 
         new Thread(loadTask).start();
@@ -196,142 +226,113 @@ public class TasksController {
     private void bindToManagerListeners() {
         manager.addChangeListener(() -> Platform.runLater(this::refreshList));
         manager.addReminderListener((task, when) -> Platform.runLater(() ->
-            // This will just temporarily show a reminder.
             overallProgressLabel.setText("[Reminder] " + task.getTitle())
         ));
     }
 
-    // --- RENAMED AND UPDATED METHOD ---
     private void updateOverallProgress() {
-        if (manager == null) return;
-        
-        int progress = manager.getProgressPercent();
-        int total = manager.listTasks().size();
-        
-        // 1. Update the progress bar
-        overallProgressBar.setProgress(progress / 100.0);
-        
-        // 2. Style the progress bar
-        if (progress == 100) {
-            overallProgressBar.setStyle("-fx-accent: #28a745;"); // Green
-        } else {
-            overallProgressBar.setStyle("-fx-accent: #007bff;"); // Blue
-        }
-
-        // 3. Update the text label
-        overallProgressLabel.setText(String.format("%d%% (%d Tasks)", progress, total));
+         if (manager == null) return;
+         int total = manager.listTasks().size();
+         int percent = manager.getProgressPercent();
+         
+         overallProgressBar.setProgress(percent / 100.0);
+         overallProgressLabel.setText(String.format("%d%% (%d Tasks)", percent, total));
     }
 
-    /**
-     * Refreshes the list from the manager AND re-sorts it.
-     */
     private void refreshList() {
         if (manager == null) return;
         List<overbooked.Task> tasks = manager.listTasks();
-        tasks.sort(taskComparator); 
-        
-        overbooked.Task selected = tasksListView.getSelectionModel().getSelectedItem();
+        tasks.sort(taskComparator);
         tasksListView.getItems().setAll(tasks);
-        if (selected != null) {
-            tasksListView.getSelectionModel().select(selected);
-        }
-        
-        updateOverallProgress(); // <-- Renamed
+        updateOverallProgress(); 
     }
 
-    // --- UPDATED onAdd METHOD ---
     @FXML
     private void onAdd() {
         String title = newTaskTitle.getText();
         if (title == null || title.isBlank()) { 
-            overallProgressLabel.setText("Enter title"); // Show temp error
+            overallProgressLabel.setText("Enter title"); 
             return; 
         }
         
         LocalDate date = newTaskDueDate.getValue();
-        String timeString = newTaskTime.getText();
+        String timeString = newTaskTime.getValue();
+        String category = newTaskCategory.getValue();
+
+        if (category == null || category.isBlank()) {
+            category = "General"; // Default category
+        }
         
-        // 1. Create the basic task
-        overbooked.Task t = new overbooked.Task(title, null, "General");
+        overbooked.Task t = new overbooked.Task(title, null, category);
         
-        // 2. Check for date and time
         if (date != null) {
-            if (timeString != null && !timeString.isBlank()) {
-                // Time is provided, use scheduledFor
+            if (timeString != null && !timeString.isBlank() && !timeString.equals("Time")) {
                 try {
-                    LocalTime time = LocalTime.parse(timeString); // Expects "HH:mm"
+                    LocalTime time = LocalTime.parse(timeString); 
                     t.setScheduledFor(date.atTime(time));
-                    // --- FIX 1: ALSO SET THE DUE DATE ---
                     t.setDueDate(date); 
-                    // --- END FIX 1 ---
                 } catch (DateTimeParseException ex) {
-                    overallProgressLabel.setText("Invalid time. Use HH:mm format.");
-                    return; // Stop
+                    overallProgressLabel.setText("Invalid time format."); 
+                    return; 
                 }
             } else {
-                // Only date is provided, use dueDate
+                // Only date is provided
                 t.setDueDate(date);
                 t.setScheduledFor(null);
             }
         }
         
-        // 3. Create the task in the manager
         try { 
             manager.createTask(t); 
+            
+            refreshList(); // Manually refresh the list right after adding
+            
             newTaskTitle.clear(); 
             newTaskDueDate.setValue(null); 
-            newTaskTime.clear(); // <-- Clear the new time field
+            newTaskTime.setValue("Time"); // <-- Reset to default
+            newTaskCategory.setValue("General");
         }
         catch (Exception ex) { 
             ex.printStackTrace(); 
-            overallProgressLabel.setText("Failed to add"); // Show temp error
+            overallProgressLabel.setText("Failed to add"); 
         }
     }
-    // --- END UPDATED onAdd METHOD ---
 
     @FXML
     private void onComplete() {
         overbooked.Task sel = tasksListView.getSelectionModel().getSelectedItem();
         if (sel == null) { 
-            overallProgressLabel.setText("Select task"); // Show temp error
+            overallProgressLabel.setText("Select task"); 
             return; 
         }
-        try {
-            if (sel.isCompleted()) {
-                manager.markIncomplete(sel.getId());
-            } else {
-                manager.markComplete(sel.getId());
-            }
-            refreshList();
+        try { 
+            manager.markComplete(sel.getId()); 
+            refreshList(); 
         }
-        catch (Exception ex) { 
-            ex.printStackTrace(); 
-            overallProgressLabel.setText("Failed"); // Show temp error
-        }
+        catch (Exception ex) { ex.printStackTrace(); overallProgressLabel.setText("Failed"); }
     }
 
     @FXML
     private void onDelete() {
         overbooked.Task sel = tasksListView.getSelectionModel().getSelectedItem();
         if (sel == null) { 
-            overallProgressLabel.setText("Select task"); // Show temp error
+            overallProgressLabel.setText("Select task"); 
             return; 
         }
         try { 
             manager.deleteTask(sel.getId()); 
+            refreshList(); 
         }
-        catch (Exception ex) { 
-            ex.printStackTrace(); 
-            overallProgressLabel.setText("Failed to delete"); // Show temp error
-        }
+        catch (Exception ex) { ex.printStackTrace(); overallProgressLabel.setText("Failed to delete"); }
     }
 
+    // --- REPLACED THIS METHOD ---
     public void attachManagerIfMissing() {
+        // This method is no longer called by AppController,
+        // which now calls init() instead.
         if (manager == null) {
-            manager = AppContext.getTaskManager();
-            if (manager != null) {
-                loadTasksAsync();
-            }
+             System.err.println("TasksController: attachManagerIfMissing() was called, but this method is deprecated. AppController should call init().");
         }
     }
+    // --- END ---
 }

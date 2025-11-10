@@ -5,39 +5,41 @@ import javafx.scene.control.*;
 import javafx.scene.input.MouseEvent;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import javafx.scene.layout.Pane;
+import javafx.scene.layout.VBox;
+import javafx.scene.paint.Color;
 
-import java.io.*;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.*;
 import java.time.LocalDate;
-import java.util.List;
 
 public class JournalController {
 
     @FXML private DatePicker datePicker;
     @FXML private TextField moodField;
     @FXML private TextArea noteArea;
-    @FXML private ListView<String> journalList;
+    @FXML private javafx.scene.control.ListView<JournalEntry> journalList;
     @FXML private Label message;
+    @FXML private Button addButton;  // NEW: dynamic Add/Update button
+    
+    @FXML private Pane journalRoot;   // matches fx:id on BorderPane
+    @FXML private VBox journalBody;   // optional, for inner area styling
+    @FXML private Label newEntryTitle;
+   
 
-    private final ObservableList<String> entries = FXCollections.observableArrayList();
-    private int editingIndex = -1;        // -1 means not editing
 
-    private String username;
-    private Path userFile;                // overbooked/data/journal/<username>.csv
+    private final ObservableList<JournalEntry> entries = FXCollections.observableArrayList();
+    private JournalStore journalStore;
+    private JournalEntry editingEntry = null;
 
-    /** AppController calls this right after loading the FXML. */
+    private UserStore userStore;
+    private Color lastText = Color.WHITE;
+
+    public void setUserStore(UserStore store) {
+        this.userStore = store;
+    }
+
     public void init(String username) {
-        this.username = username;
-
-        // prepare storage path
-        Path dir = Paths.get("overbooked", "data", "journal");
-        try { Files.createDirectories(dir); } catch (IOException ignore) {}
-        this.userFile = dir.resolve(username + ".csv");
-        System.out.println("Journal file = " + userFile.toAbsolutePath());
-
-        // load previously saved entries
-        loadFromDisk();
+        this.journalStore = new JournalStore(username);
+        entries.setAll(journalStore.getAll()); // sorted by date
     }
 
     @FXML
@@ -45,13 +47,13 @@ public class JournalController {
         journalList.setItems(entries);
         datePicker.setValue(LocalDate.now());
 
-        // click to load for editing
         journalList.setOnMouseClicked((MouseEvent e) -> {
-            String selected = journalList.getSelectionModel().getSelectedItem();
+            JournalEntry selected = journalList.getSelectionModel().getSelectedItem();
             if (selected != null) {
-                editingIndex = journalList.getSelectionModel().getSelectedIndex();
+                editingEntry = selected;
                 loadEntryForEditing(selected);
-                message.setText("Editing entry " + (editingIndex + 1));
+                addButton.setText("Update"); // Show Update when editing
+                message.setText("Editing selected entry");
             }
         });
     }
@@ -59,109 +61,124 @@ public class JournalController {
     @FXML
     private void onAdd() {
         LocalDate date = datePicker.getValue();
-        String mood = moodField.getText() == null ? "" : moodField.getText().trim();
-        String note = noteArea.getText() == null ? "" : noteArea.getText().trim();
+        String moodText = moodField.getText();
+        String note = noteArea.getText();
 
-        if (date == null || note.isEmpty()) {
+        if (date == null || note == null || note.trim().isEmpty()) {
             message.setText("Pick a date and write a note.");
             return;
         }
 
-        String entry = formatEntry(date, mood, note);
-
-        if (editingIndex >= 0) {
-            entries.set(editingIndex, entry);
-            editingIndex = -1;
-            message.setText("Entry updated!");
-        } else {
-            entries.add(entry);
-            message.setText("Entry added!");
+        int mood;
+        try {
+            mood = Integer.parseInt(moodText.trim());
+        } catch (NumberFormatException e) {
+            message.setText("Mood must be a number.");
+            return;
         }
 
-        saveToDisk();
+        if (editingEntry != null) {
+            // Update mode: remove old entry
+            journalStore.delete(editingEntry.getId());
+        }
+
+        JournalEntry newEntry = new JournalEntry(date, mood, note.trim());
+        journalStore.add(newEntry);
+
+        entries.setAll(journalStore.getAll()); // refresh list
         clearFields();
+        editingEntry = null;
+        addButton.setText("Add"); // reset to Add
+        message.setText("Entry saved!");
     }
 
     @FXML
     private void onDelete() {
-        int i = journalList.getSelectionModel().getSelectedIndex();
-        if (i < 0) { message.setText("Select an entry to delete!"); return; }
+        JournalEntry selected = journalList.getSelectionModel().getSelectedItem();
+        if (selected == null) {
+            message.setText("Select an entry to delete!");
+            return;
+        }
 
-        entries.remove(i);
-        saveToDisk();
+        journalStore.delete(selected.getId());
+        entries.setAll(journalStore.getAll());
         clearFields();
+        editingEntry = null;
+        addButton.setText("Add"); // reset to Add
         message.setText("Entry deleted!");
     }
 
-    /* -------- helpers -------- */
-
-    private void loadEntryForEditing(String entry) {
-        String[] parts = entry.split("\n", 2);
-        if (parts.length == 2) {
-            try {
-                String first = parts[0]; // e.g. 2025-10-12 | Mood: 3
-                String[] fp = first.split("\\| Mood: ");
-                LocalDate date = LocalDate.parse(fp[0].trim());
-                String mood = fp.length > 1 ? fp[1].trim() : "";
-                datePicker.setValue(date);
-                moodField.setText(mood);
-                noteArea.setText(parts[1]);
-            } catch (Exception ex) {
-                message.setText("Error parsing entry for editing.");
-            }
-        }
+    private void loadEntryForEditing(JournalEntry entry) {
+        datePicker.setValue(entry.getDate());
+        moodField.setText(String.valueOf(entry.getMood()));
+        noteArea.setText(entry.getNote());
     }
 
     private void clearFields() {
         datePicker.setValue(LocalDate.now());
         moodField.clear();
         noteArea.clear();
+        editingEntry = null;
+        addButton.setText("Add");
     }
 
-    private String formatEntry(LocalDate date, String mood, String note) {
-        return date + " | Mood: " + (mood == null ? "" : mood) + "\n" + note;
-    }
+    
+      public void applyTheme(Theme t) {
+            if (journalRoot == null) return;
 
-    /* ----- persistence: one entry per line as "YYYY-MM-DD|mood|note" ----- */
+            String bg   = toHex(t.bg);
+            String tb   = toHex(t.toolbar);
+            String txt  = toHex(t.text);
+            String rows = (t.rows == null) ? bg : toHex(t.rows);   // if “match background” is on, use bg
 
-    private void loadFromDisk() {
-        entries.clear();
-        if (userFile == null || Files.notExists(userFile)) return;
-        try (BufferedReader br = Files.newBufferedReader(userFile, StandardCharsets.UTF_8)) {
-            String line;
-            while ((line = br.readLine()) != null) {
-                // CSV-ish: date|mood|note (note may contain commas, so we use |)
-                String[] p = line.split("\\|", 3);
-                String date = p.length > 0 ? p[0].trim() : "";
-                String mood = p.length > 1 ? p[1].trim() : "";
-                String note = p.length > 2 ? p[2] : "";
-                // display format matches your editor parser
-                entries.add(date + " | Mood: " + mood + "\n" + note);
+         // Shell around the card (keep your app gradient or switch to bg only)
+            journalRoot.setStyle(
+             "-fx-background-color: linear-gradient(to bottom right, " + bg + " 0%, " + tb + " 100%);"
+                + "-fx-background-radius: 16;"
+            );
+
+            // The inner “card” uses the rows color now (this removes the hard-coded purple feel)
+            if (journalBody != null) {
+                journalBody.setStyle(
+                    "-fx-background-color: " + rows + ";"
+                + "-fx-background-radius: 14;"
+                + "-fx-padding: 20;"
+                );
             }
-        } catch (IOException e) {
-            e.printStackTrace();
-            message.setText("Failed to load journal.");
-        }
-    }
 
-    private void saveToDisk() {
-        if (userFile == null) return;
-        try (BufferedWriter bw = Files.newBufferedWriter(userFile, StandardCharsets.UTF_8)) {
-            for (String entry : entries) {
-                // convert display format back to pipe-delimited single line
-                String[] parts = entry.split("\n", 2);
-                String first = parts[0];                     // "YYYY-MM-DD | Mood: X"
-                String note = parts.length > 1 ? parts[1] : "";
-                String[] fp = first.split("\\| Mood: ");
-                String date = fp[0].trim();
-                String mood = fp.length > 1 ? fp[1].trim() : "";
-                // write: date|mood|note
-                bw.write(date + "|" + mood + "|" + note.replace("\n", " ").trim());
-                bw.newLine();
+    // Labels and inputs text color
+    if (newEntryTitle != null) newEntryTitle.setStyle("-fx-text-fill: " + txt + ";");
+    if (message != null)       message.setStyle("-fx-text-fill: " + txt + ";");
+    if (datePicker != null)    datePicker.setStyle("-fx-text-fill: " + txt + ";");
+    if (moodField != null)     moodField.setStyle("-fx-text-fill: " + txt + ";");
+    if (noteArea != null)      noteArea.setStyle("-fx-text-fill: " + txt + ";");
+
+    // ListView background and striping to match “rows”
+    if (journalList != null) {
+        journalList.setStyle(
+            "-fx-control-inner-background: " + rows + ";"
+          + "-fx-control-inner-background-alt: " + rows + ";"
+          + "-fx-background-insets: 0;"
+        );
+
+        //ensure text stays readable
+        journalList.setCellFactory(lv -> new javafx.scene.control.ListCell<>() {
+            @Override protected void updateItem(JournalEntry it, boolean empty) {
+                super.updateItem(it, empty);
+                if (empty || it == null) { setText(null); }
+                else { setText(it.toString()); }
+                setStyle("-fx-background-color: " + rows + ";");
+                setTextFill(t.text);
             }
-        } catch (IOException e) {
-            e.printStackTrace();
-            message.setText("Failed to save journal.");
-        }
+        });
     }
+}
+
+
+         private static String toHex(javafx.scene.paint.Color c) {
+            int r = (int)Math.round(c.getRed() * 255);
+            int g = (int)Math.round(c.getGreen() * 255);
+            int b = (int)Math.round(c.getBlue() * 255);
+            return String.format("#%02X%02X%02X", r, g, b);
+        }
 }

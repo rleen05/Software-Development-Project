@@ -1,19 +1,17 @@
 /*
  * application.css
  * This file styles the entire application, including the calendar views.
- * Place this in your overbooked/resources/ folder.
+ * This is the MERGED version with Calendar, Task, and Login styles.
  */
 
 /* --- General Fixes --- */
-
-/* Make all text white by default, as the background is dark */
 .root {
     -fx-font-family: "Inter", "Arial", sans-serif;
     -fx-base: #333; /* Dark base color */
     -fx-control-inner-background: #555; /* Darker text fields */
     -fx-text-background-color: white; /* Text in fields */
 
-    /* Your existing background image setup - this is great! */
+    /* Background image setup */
     -fx-background-image: url("OverbookedBCK.png");
     -fx-background-position: center center;
     -fx-background-repeat: no-repeat;
@@ -50,7 +48,6 @@
 
 /* --- Calendar Grid Styling --- */
 
-/* Style for day-of-week headers (Sun, Mon, Tue) - used in month.fxml/week.fxml */
 .dow {
     -fx-text-fill: #FFFFFF;
     -fx-font-size: 14px;
@@ -59,7 +56,6 @@
     -fx-padding: 8px;
 }
 
-/* Style for the day number (e.g., "9", "10") */
 .day-number,
 .week-day-number {
     -fx-text-fill: #CCCCCC;
@@ -69,23 +65,17 @@
 
 /* --- Month View (uses month.fxml) --- */
 .day-cell {
-    -fx-border-color: #FFFFFF44; /* Faint white border */
+    -fx-border-color: #FFFFFF44; 
     -fx-border-width: 1 1 1 1;
-    -fx-background-color: #FFFFFF05; /* Very transparent white */
+    -fx-background-color: #FFFFFF05; 
     -fx-alignment: TOP_LEFT;
 }
-
-.day-cell:hover {
-    -fx-background-color: #FFFFFF15;
-}
-
+.day-cell:hover { -fx-background-color: #FFFFFF15; }
 .day-cell.today {
     -fx-background-color: #FFFFFF22;
     -fx-border-color: #0099FF;
     -fx-border-width: 2px;
 }
-
-/* Chip for tasks/events in Month view */
 .month-item-chip {
     -fx-background-color: #007bff;
     -fx-text-fill: white;
@@ -97,14 +87,11 @@
 
 /* --- Week View (uses week.fxml) --- */
 .week-column {
-    -fx-border-color: #FFFFFF44; /* Faint white border */
-    -fx-border-width: 0 1 1 0; /* Border on right and bottom */
+    -fx-border-color: #FFFFFF44; 
+    -fx-border-width: 0 1 1 0; 
     -fx-background-color: #FFFFFF05;
 }
-
-.week-column:hover {
-    -fx-background-color: #FFFFFF15;
-}
+.week-column:hover { -fx-background-color: #FFFFFF15; }
 
 /* --- Day View (uses day.fxml) --- */
 .hour-label {
@@ -112,11 +99,14 @@
     -fx-font-size: 12px;
     -fx-pref-width: 50px;
 }
-
 .hour-block {
     -fx-border-color: #FFFFFF22;
     -fx-border-width: 1 0 0 0; /* Top border only */
     -fx-padding: 5px;
+}
+/* Make ScrollPane background transparent */
+#dayScroll, #dayScroll > .viewport {
+    -fx-background-color: transparent;
 }
 
 /* --- Task/Event Chip (Used by Day & Week) --- */
@@ -126,39 +116,91 @@
     -fx-border-radius: 6px;
     -fx-background-radius: 6px;
 }
-
 .week-item-time {
     -fx-text-fill: #FFFFFFCC;
     -fx-font-size: 11px;
 }
-
 .week-item-title {
     -fx-text-fill: #FFFFFF;
     -fx-font-size: 14px;
     -fx-font-weight: bold;
 }
-
 .week-item-cat {
     -fx-text-fill: #FFFFFF99;
     -fx-font-size: 10px;
     -fx-font-style: italic;
 }
 
-/* --- Add your Task/Event categories here --- */
-/* (This assumes your Task/Event .getCategory() returns these strings) */
+/* --- Task/Event categories --- */
+.General { -fx-background-color: #007bff; }
+.Work { -fx-background-color: #6f42c1; }
+.Personal { -fx-background-color: #28a745; }
+.Social { -fx-background-color: #fd7e14; }
+.HW, .Homework { -fx-background-color: #dc3545; }
 
-.General {
-     -fx-background-color: #007bff; /* Blue */
+
+/* --- Login Page Styles (from teammate) --- */
+.title {
+  -fx-font-size: 120px;
+  -fx-font-weight: 800;
+  -fx-text-fill: white;
+  -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.55), 12, 0.25, 0, 3);
+  -fx-padding: 0 0 8 0;
 }
-.Work {
-    -fx-background-color: #6f42c1; /* Purple */
+.subtitle {
+  -fx-font-size: 48px;
+  -fx-font-weight: 700;
+  -fx-text-fill: #F4E7FF;
+  -fx-padding: 0 0 28 0;
 }
-.Personal {
-     -fx-background-color: #28a745; /* Green */
+.input {
+  -fx-pref-width: 820px;
+  -fx-padding: 18 24;
+  -fx-font-size: 28px;
+  -fx-text-fill: #2A1544;
+  -fx-background-color: rgba(206, 160, 255, 0.85);
+  -fx-background-insets: 0;
+  -fx-background-radius: 18;
+  -fx-border-radius: 18;
+  -fx-border-color: #7A3EF0;
+  -fx-border-width: 4;
+  -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.25), 10, 0.2, 0, 2);
 }
-.Social {
-    -fx-background-color: #fd7e14; /* Orange */
+.input:focused {
+  -fx-border-color: #B08CFF;
+  -fx-background-color: rgba(220, 180, 255, 0.92);
 }
-.HW, .Homework {
-    -fx-background-color: #dc3545; /* Red */
+.muted-link {
+  -fx-text-fill: #F4E7FF;
+  -fx-underline: true;
+  -fx-font-size: 22px;
+}
+.muted-link:hover { -fx-text-fill: white; }
+
+/* Login feedback label (fx:id="message") */
+#message {
+  -fx-text-fill: white;
+  -fx-font-size: 22px;
+  -fx-font-weight: 700;
+  -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.55), 10, 0.25, 0, 2);
+  -fx-padding: 6 0 0 0;
+}
+
+/* --- App Shell Styles --- */
+.shell .title { -fx-font-size: 32px; }
+.shell .subtitle { -fx-font-size: 28px; }
+
+/* Page titles (for Journal, Settings) */
+.page-title {
+  -fx-font-size: 28px;
+  -fx-font-weight: 800;
+  -fx-padding: 0 0 8 0;
+}
+.page-title.accent {
+  -fx-text-fill: #FFD166;
+  -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.45), 6, 0.25, 0, 1);
+}
+#appTitle {
+  -fx-font-size: 32px;    
+  -fx-font-weight: 800;
 }

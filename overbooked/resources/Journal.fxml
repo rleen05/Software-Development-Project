@@ -3,41 +3,41 @@
 <?import javafx.scene.control.*?>
 <?import javafx.geometry.*?>
 
-<BorderPane xmlns:fx="http://javafx.com/fxml"
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:id="journalRoot"
             fx:controller="overbooked.JournalController"
             styleClass="root">
 
     <center>
-        <VBox spacing="12">
+        <VBox fx:id="journalBody" spacing="12">
             <padding>
                 <Insets top="20" right="20" bottom="20" left="20"/>
             </padding>
 
-            <!-- Title : smaller page title -->
+            <!-- Title -->
             <Label fx:id="newEntryTitle" text="Add New Entry" styleClass="page-title accent"/>
-
 
             <!-- Date + Mood -->
             <HBox spacing="10">
                 <DatePicker fx:id="datePicker"/>
-                <TextField fx:id="moodField" promptText="Mood (1-5)"/>
+                <TextField fx:id="moodField" promptText="Mood (1-5)"
+                />
             </HBox>
 
             <!-- Journal Note -->
             <TextArea fx:id="noteArea"
                       promptText="Write your note here..."
-                      prefRowCount="5"
-                    />
+                      prefRowCount="5"/>
 
             <!-- Buttons -->
             <HBox spacing="10">
-                <Button text="Add Entry" onAction="#onAdd"/>
-                <Button text="Edit Selected" onAction="#onAdd"/> <!-- reuse onAdd for edit mode -->
+                <Button fx:id="addButton" text="Add" onAction="#onAdd"/>
                 <Button text="Delete Selected" onAction="#onDelete"/>
             </HBox>
 
             <!-- List of Entries -->
-            <ListView fx:id="journalList" VBox.vgrow= "ALWAYS"/>
+            <ListView fx:id="journalList" VBox.vgrow="ALWAYS"/>
 
             <!-- Message Label -->
             <Label fx:id="message" style="-fx-text-fill: #555;"/>

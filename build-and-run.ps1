@@ -73,6 +73,20 @@ if (Test-Path $resourceSrcDir) {
         Copy-Item -Path $loginFile -Destination (Join-Path $outDir "login.fxml") -Force
         Write-Host "Copied login.fxml to classpath root."
     }
+    
+    # --- ADDED: Copy Register.fxml to root ---
+    $registerFile = Join-Path $resourceSrcDir "Register.fxml"
+    if (Test-Path $registerFile) {
+        Copy-Item -Path $registerFile -Destination (Join-Path $outDir "Register.fxml") -Force
+        Write-Host "Copied Register.fxml to classpath root."
+    }
+    
+    # --- ADDED: Copy appShell.fxml to root ---
+    $shellFile = Join-Path $resourceSrcDir "appShell.fxml"
+    if (Test-Path $shellFile) {
+        Copy-Item -Path $shellFile -Destination (Join-Path $outDir "appShell.fxml") -Force
+        Write-Host "Copied appShell.fxml to classpath root."
+    }
 
 } else {
     Write-Warning "Resource folder not found at: $resourceSrcDir"

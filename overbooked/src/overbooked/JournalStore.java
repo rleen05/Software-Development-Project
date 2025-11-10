@@ -12,11 +12,11 @@ public class JournalStore {
     private final Map<UUID, JournalEntry> entries = new LinkedHashMap<>();
 
     public JournalStore(String username) {
-        // Ensure username is not null or blank
         if (username == null || username.isBlank()) {
             username = "default_user";
         }
-        this.userDir = Paths.get("data").resolve(username);
+        // --- UPDATED to match your TaskManager path ---
+        this.userDir = Paths.get("overbooked", "data", "users", username);
         this.csv = userDir.resolve("journal.csv");
         init();
     }
@@ -25,7 +25,8 @@ public class JournalStore {
         try {
             Files.createDirectories(userDir);
             if (Files.notExists(csv)) {
-                Files.createFile(csv);
+                // Add header
+                Files.write(csv, ("#id,date,mood,note" + System.lineSeparator()).getBytes(StandardCharsets.UTF_8));
             }
             load();
         } catch (IOException e) {
@@ -51,7 +52,9 @@ public class JournalStore {
     }
 
     public synchronized List<JournalEntry> getAll() {
-        return new ArrayList<>(entries.values());
+        List<JournalEntry> list = new ArrayList<>(entries.values());
+        list.sort((a, b) -> b.getDate().compareTo(a.getDate())); // Sort DESC by date
+        return list;
     }
 
     public synchronized void add(JournalEntry entry) {
@@ -65,7 +68,9 @@ public class JournalStore {
     }
 
     private void save() {
-        try (BufferedWriter bw = Files.newBufferedWriter(csv, StandardCharsets.UTF_8)) {
+        try (BufferedWriter bw = Files.newBufferedWriter(csv, StandardCharsets.UTF_8, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING)) {
+            bw.write("#id,date,mood,note");
+            bw.newLine();
             for (JournalEntry entry : entries.values()) {
                 bw.write(toCsv(entry));
                 bw.newLine();
@@ -75,21 +80,43 @@ public class JournalStore {
         }
     }
 
+    // Helper to escape commas in notes
+    private String escape(String s) {
+        if (s.contains(",")) {
+            return "\"" + s.replace("\"", "\"\"") + "\"";
+        }
+        return s;
+    }
+
     private String toCsv(JournalEntry entry) {
         return String.join(",",
                 entry.getId().toString(),
                 entry.getDate().toString(),
                 String.valueOf(entry.getMood()),
-                entry.getNote().replace(",", ";"));
+                escape(entry.getNote()) // Use helper
+        );
     }
 
+    // Basic CSV parser, assumes note is last field
     private JournalEntry fromCsv(String line) {
-        String[] parts = line.split(",", 4);
-        if (parts.length < 4) return null;
-        UUID id = UUID.fromString(parts[0]);
-        LocalDate date = LocalDate.parse(parts[1]);
-        int mood = Integer.parseInt(parts[2]);
-        String note = parts[3];
-        return new JournalEntry(id, date, mood, note);
+        try {
+            String[] parts = line.split(",", 4);
+            if (parts.length < 4) return null;
+            
+            UUID id = UUID.fromString(parts[0]);
+            LocalDate date = LocalDate.parse(parts[1]);
+            int mood = Integer.parseInt(parts[2]);
+            String note = parts[3];
+            
+            // Unescape note if it was quoted
+            if (note.startsWith("\"") && note.endsWith("\"")) {
+                note = note.substring(1, note.length() - 1).replace("\"\"", "\"");
+            }
+            
+            return new JournalEntry(id, date, mood, note);
+        } catch (Exception e) {
+            System.err.println("Failed to parse journal line: " + line);
+            return null;
+        }
     }
 }

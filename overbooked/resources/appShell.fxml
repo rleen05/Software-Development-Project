@@ -3,13 +3,14 @@
 <?import javafx.scene.control.*?>
 <?import javafx.geometry.*?>
 
-<BorderPane xmlns:fx="http://javafx.com/fxml"
-            fx:controller="overbooked.AppController"
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:id="root"
             styleClass="root shell">
 
   <!-- Simple HBox top bar -->
   <top>
-    <HBox spacing="8" alignment="CENTER_LEFT" styleClass="toolbar">
+    <HBox fx:id="toolbar" spacing="8" alignment="CENTER_LEFT" styleClass="toolbar">
       <children>
         <MenuButton text="☰" fx:id="hamburger" mnemonicParsing="false">
           <items>
@@ -17,16 +18,18 @@
             <MenuItem text="Weekly View"  onAction="#showWeek"/>
             <MenuItem text="Monthly View" onAction="#showMonth"/>
             <SeparatorMenuItem/>
+            <!--  ADDED TASKS  -->
+            <MenuItem text="Tasks"        onAction="#showTasks"/>
+            <SeparatorMenuItem/>
             <MenuItem text="Journal"      onAction="#showJournal"/>
             <SeparatorMenuItem/>
-            <MenuItem text="Tasks" onAction="#showTasks"/>
+            <MenuItem text="Settings"     onAction="#showSettings"/>
           </items>
         </MenuButton>
         <Label fx:id="titleLabel" id="appTitle" text="Overbooked" styleClass="title"/>
         <Region HBox.hgrow="ALWAYS"/>
         <Button text="Logout" onAction="#logout"/>
       </children>
-      <!-- give the top bar some padding using Insets -->
       <padding>
         <Insets top="8" right="12" bottom="8" left="12"/>
       </padding>
@@ -40,6 +43,7 @@
         <Insets top="14" right="14" bottom="14" left="14"/>
       </padding>
       <children>
+        <!-- Default Loading... text -->
         <Label text="Loading..."/>
       </children>
     </StackPane>
