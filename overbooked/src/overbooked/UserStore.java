@@ -1,16 +1,29 @@
 package overbooked;
 
-import java.io.*;
+import java.io.BufferedReader;
+import java.io.BufferedWriter;
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.*;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
+import java.nio.file.StandardOpenOption;
 import java.time.Instant;
-import java.util.*;
-
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Objects;
 /**
  * Stores users in CSV at: <dir>/users.csv
  * CSV format: username,passwordHash,createdAtEpoch
  */
 public class UserStore {
+    public static final Path DEFAULT_DIR = Paths.get("overbooked", "data");
+    public UserStore() { this(DEFAULT_DIR); } 
+
     private final Path dir;
     private final Path csv;
     private final Map<String, User> byName = new HashMap<>();
@@ -21,6 +34,10 @@ public class UserStore {
         init();
     }
 
+     private static String norm(String s) {
+        return s == null ? null : s.trim().toLowerCase(Locale.ROOT);
+    }
+
     private void init() {
         try {
             Files.createDirectories(dir);
@@ -29,30 +46,35 @@ public class UserStore {
             }
             load();
         } catch (IOException e) {
-            throw new UncheckedIOException("Failed to init user store", e);
+            System.err.println("UserStore init warning: " + e.getMessage());
         }
     }
 
-    private void load() {
-        byName.clear();
-        try (BufferedReader br = Files.newBufferedReader(csv, StandardCharsets.UTF_8)) {
-            String line;
-            while ((line = br.readLine()) != null) {
-                line = line.trim();
-                if (line.isEmpty() || line.startsWith("#")) continue;
+private void load() {
+    byName.clear();
+    if (Files.notExists(csv)) return;
+    try (BufferedReader br = Files.newBufferedReader(csv, StandardCharsets.UTF_8)) {
+        String line;
+        while ((line = br.readLine()) != null) {
+            line = line.trim();
+            if (line.isEmpty() || line.startsWith("#")) continue;
+            try {
                 User u = User.fromCsv(line);
-                if (u != null) {
-                    byName.put(u.getUsername().toLowerCase(Locale.ROOT), u);
+                if (u != null && u.getUsername() != null) {
+                    byName.put(norm(u.getUsername()), u);
                 }
+            } catch (RuntimeException ex) {
+                System.err.println("Skipping bad user row: " + line);
             }
-        } catch (IOException e) {
-            throw new UncheckedIOException("Failed to load users", e);
         }
+    } catch (IOException e) {
+        System.err.println("Failed to load users: " + e.getMessage());
     }
+}
 
     public synchronized User find(String username) {
         if (username == null) return null;
-        return byName.get(username.toLowerCase(Locale.ROOT));
+        return byName.get(norm(username));
     }
 
     /** Creates and persists a new user (throws if username exists). Returns the created user. */
@@ -62,7 +84,8 @@ public class UserStore {
         if (rawPassword == null || rawPassword.isBlank())
             throw new IllegalArgumentException("Password required");
 
-        String key = username.toLowerCase(Locale.ROOT);
+        username = username.trim();    
+        String key = norm(username);
         if (byName.containsKey(key)) {
             throw new IllegalStateException("Username already exists");
         }
@@ -71,7 +94,7 @@ public class UserStore {
         User u = new User(username, saltedHash, Instant.now());
 
         // append to CSV
-        try (BufferedWriter bw = Files.newBufferedWriter(csv, StandardCharsets.UTF_8, StandardOpenOption.APPEND)) {
+        try (BufferedWriter bw = Files.newBufferedWriter(csv, StandardCharsets.UTF_8, StandardOpenOption.CREATE, StandardOpenOption.APPEND)) {
             bw.write(u.toCsv());
             bw.newLine();
         } catch (IOException e) {
@@ -99,13 +122,31 @@ public class UserStore {
 
     /** Rewrites the users.csv file from memory. */
     private synchronized void save() {
-        try (BufferedWriter bw = Files.newBufferedWriter(csv, StandardCharsets.UTF_8)) {
-            for (User u : byName.values()) {
-                bw.write(u.toCsv());
-                bw.newLine();
-            }
-        } catch (IOException e) {
-            throw new UncheckedIOException("Failed to save users", e);
-        }
+        Path tmp = csv.resolveSibling("users.csv.tmp");
+            try (BufferedWriter bw = Files.newBufferedWriter(
+                 tmp, StandardCharsets.UTF_8,
+                 StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING, StandardOpenOption.WRITE)) {
+
+             byName.values().stream()
+                     .sorted(Comparator.comparing(u -> u.getUsername().toLowerCase(Locale.ROOT)))
+                     .forEach(u -> {
+                          try {
+                              bw.write(u.toCsv());
+                             bw.newLine();
+                         } catch (IOException e) {
+                             throw new UncheckedIOException(e);
+                        }
+                    });
+
+             bw.flush();
+             Files.move(tmp, csv, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+
+         } catch (UncheckedIOException uioe) {
+             try { Files.deleteIfExists(tmp); } catch (IOException ignore) {}
+             throw uioe;
+            } catch (IOException ioe) {
+             try { Files.deleteIfExists(tmp); } catch (IOException ignore) {}
+             throw new UncheckedIOException("Failed to save users", ioe);
+         }
     }
 }

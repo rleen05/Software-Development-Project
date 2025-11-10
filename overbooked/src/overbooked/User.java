@@ -1,8 +1,6 @@
 package overbooked;
 
-import java.io.IOException;
 import java.time.Instant;
-import java.util.Locale;
 import java.util.Objects;
 
 public class User {
@@ -11,8 +9,8 @@ public class User {
     private final Instant createdAt;
 
     public User(String username, String passwordHash, Instant createdAt) {
-        this.username = username;
-        this.passwordHash = passwordHash;
+        this.username = username == null ? "" : username.trim();
+        this.passwordHash = passwordHash == null ? "" : passwordHash.trim();
         this.createdAt = createdAt == null ? Instant.now() : createdAt;
     }
 
@@ -22,18 +20,40 @@ public class User {
 
 
    public void setPasswordHash(String newHash) {
-       this.passwordHash = newHash;
-   }
+       this.passwordHash = newHash == null ? "" : newHash.trim(); 
+    }
+
+    public long getCreatedAtEpoch() { return createdAt.getEpochSecond(); }
+
 
     // CSV: username,passwordHash,createdAtEpoch
     public String toCsv() {
-        return username + "," + passwordHash + "," + createdAt.getEpochSecond();
+        return String.join(",", username, passwordHash, Long.toString(getCreatedAtEpoch()));
     }
 
     public static User fromCsv(String line) {
-        String[] p = line.split(",", -1);
-        if (p.length < 3) return null;
-        return new User(p[0], p[1], Instant.ofEpochSecond(Long.parseLong(p[2])));
+        if (line == null) return null;
+            line = line.trim();
+                if (line.isEmpty() || line.startsWith("#")) return null;
+
+                 String[] p = line.split(",", -1);
+                    if (p.length < 3) return null;
+
+                     String name = p[0].trim();
+                    String ph = p[1].trim();
+                    String epochStr = p[2].trim();
+
+        // basic sanity for salt colon hash
+        if (!ph.contains(":")) return null;
+
+        long epoch;
+        try {
+            epoch = Long.parseLong(epochStr);
+        } catch (NumberFormatException nfe) {
+            return null;
+        }
+
+        return new User(name, ph, Instant.ofEpochSecond(epoch));
     }
 
     @Override public boolean equals(Object o) {

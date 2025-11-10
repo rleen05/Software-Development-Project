@@ -10,14 +10,19 @@ import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 
-import java.nio.file.Paths;
-
 public class LoginController {
 
     @FXML private TextField usernameField;
     @FXML private PasswordField passwordField;
     @FXML private Label message;
     @FXML private Button loginButton; // add fx:id="loginButton" in login.fxml for the button
+
+    //inject from main
+    private AppController appController;
+    private UserStore userStore;
+
+    public void setAppController(AppController app) { this.appController = app; }
+    public void setUserStore(UserStore store) { this.userStore = store; }
 
     @FXML
     public void initialize() {
@@ -41,13 +46,7 @@ public class LoginController {
         }
 
         try {
-            // Choose the right data path for how you run the app
-            // If you run from the project root, keep this:
-            UserStore store = new UserStore(Paths.get("overbooked", "data"));
-            // If you run from inside overbooked, change to:
-            // UserStore store = new UserStore(Paths.get("data"));
-
-            User user = store.find(u);
+            User user = userStore.find(u);
             if (user == null) {
                 message.setText("User does not exist. Please register.");
                 passwordField.clear();
@@ -61,12 +60,13 @@ public class LoginController {
                 return;
             }
 
-            FXMLLoader loader = new FXMLLoader(Main.class.getResource("/appShell.fxml"));
-            Parent appRoot = loader.load();
-            AppController app = loader.getController();
-            app.init(u);
+            appController.setCurrentUser(user);
 
-            ((Node) e.getSource()).getScene().setRoot(appRoot);
+            FXMLLoader loader = new FXMLLoader(Main.class.getResource("/appShell.fxml"));
+            loader.setController(appController);
+            Parent appRoot = loader.load();
+
+            ((Node) e.getSource()).getScene().setRoot(appRoot);          
 
         } catch (Exception ex) {
             ex.printStackTrace();
@@ -77,8 +77,14 @@ public class LoginController {
     @FXML
     private void onForgot(ActionEvent e) {
         try {
-            Parent resetRoot = FXMLLoader.load(Main.class.getResource("/reset_password.fxml"));
+            FXMLLoader fx = new FXMLLoader(Main.class.getResource("/reset_password.fxml"));
+            Parent resetRoot = fx.load();
+            ResetPasswordController rc = fx.getController();
+            rc.setAppController(appController);
+            rc.setUserStore(userStore);
+
             ((Node) e.getSource()).getScene().setRoot(resetRoot);
+
         } catch (Exception ex) {
             ex.printStackTrace();
             message.setText("Failed to open reset password page.");
@@ -88,8 +94,13 @@ public class LoginController {
     @FXML
     private void onRegister(ActionEvent e) {
         try {
-            Parent registerRoot = FXMLLoader.load(Main.class.getResource("/Register.fxml"));
+            FXMLLoader fx = new FXMLLoader(Main.class.getResource("/Register.fxml"));
+            Parent registerRoot = fx.load();
+            RegisterController rc = fx.getController();
+            rc.setAppController(appController);
+            rc.setUserStore(userStore);
             ((Node) e.getSource()).getScene().setRoot(registerRoot);
+
         } catch (Exception ex) {
             ex.printStackTrace();
             message.setText("Failed to open registration page.");

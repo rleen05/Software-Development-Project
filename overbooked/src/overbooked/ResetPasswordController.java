@@ -4,11 +4,14 @@ import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
+
+import java.nio.file.Paths;
+
 import javafx.event.ActionEvent;
 import javafx.scene.Parent;
 import javafx.scene.Node;
 import javafx.fxml.FXMLLoader;
-import java.nio.file.Paths;
+
 
 public class ResetPasswordController {
 
@@ -17,11 +20,17 @@ public class ResetPasswordController {
     @FXML private PasswordField reenterField;
     @FXML private Label message;
 
+    private AppController appController;
+    private UserStore userStore;
+
+    public void setAppController(AppController app) { this.appController = app; }
+    public void setUserStore(UserStore store) { this.userStore = store; }
+
     @FXML
     private void onReset(ActionEvent e) {
-        String u = usernameField.getText();
-        String p = newPasswordField.getText();
-        String r = reenterField.getText();
+        String u = usernameField.getText() == null ? "" : usernameField.getText().trim();
+        String p = newPasswordField.getText() == null ? "" : newPasswordField.getText();
+        String r = reenterField.getText() == null ? "" : reenterField.getText();
 
         if (u.isBlank() || p.isBlank() || r.isBlank()) {
             message.setText("All fields are required.");
@@ -34,39 +43,29 @@ public class ResetPasswordController {
         }
 
         try {
-            UserStore store = new UserStore(Paths.get("data"));
-            User user = store.find(u);
-
-            if (user == null) {
-                message.setText("User not found.");
-                return;
+            userStore.updatePassword(u, p);
+                message.setText("Password updated.");
+             } catch (IllegalStateException notFound) {
+            message.setText("User not found.");
+              } catch (RuntimeException ex) {
+                 ex.printStackTrace();
+                 message.setText("Error resetting password.");
             }
-
-            // Hash new password and update
-            String hashed = PasswordUtil.hashPassword(p);
-            store.updatePassword(u, hashed);
-
-            message.setText("Password reset successful!");
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            message.setText("Error resetting password.");
-        }
     }
+
 
    @FXML
     private void onBack(ActionEvent e) {
         try {
-            var url = Main.class.getResource("/login.fxml");
-            System.out.println("Reset→Back loading /login.fxml => " + url);
-            if (url == null) {
-                message.setText("login.fxml not found on classpath.");
-                return;
-            }
-        Parent loginRoot = FXMLLoader.load(url);
-        ((Node) e.getSource()).getScene().setRoot(loginRoot);
-         } catch (Exception ex) {
-         ex.printStackTrace();
-         message.setText("Failed to return to login page.");
+            FXMLLoader fx = new FXMLLoader(Main.class.getResource("/login.fxml"));
+            Parent loginRoot = fx.load();
+            LoginController lc = fx.getController();
+            lc.setAppController(appController);
+            lc.setUserStore(userStore);
+            ((Node) e.getSource()).getScene().setRoot(loginRoot);
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            message.setText("Failed to open login page.");
         }
     }
 }

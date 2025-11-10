@@ -11,16 +11,20 @@ import java.net.URL;
 public class Main extends Application {
     @Override
     public void start(Stage stage) throws Exception {
-        URL fxml = Main.class.getResource("/login.fxml");
-        System.out.println("login url = " + fxml);
-        if (fxml == null) throw new IllegalStateException("login.fxml not found on classpath");
+         // one shared app controller that owns the single UserStore
+        AppController app = new AppController();
 
-        Parent root = FXMLLoader.load(fxml);
+        FXMLLoader loader = new FXMLLoader(Main.class.getResource("/login.fxml"));
+        Parent root = loader.load();
+
+        // give LoginController the shared app and store
+        LoginController lc = loader.getController();
+        lc.setAppController(app);
+        lc.setUserStore(app.getUserStore());
 
         Scene scene = new Scene(root, 1024, 640);
 
         URL css = Main.class.getResource("/application.css");
-        System.out.println("css url = " + css);
         if (css != null) {
             scene.getStylesheets().add(css.toExternalForm());
         }

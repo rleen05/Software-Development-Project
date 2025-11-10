@@ -9,15 +9,19 @@ import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 
-import java.nio.file.Path;
-import java.nio.file.Paths;
-
 public class RegisterController {
 
     @FXML private TextField usernameField;
     @FXML private PasswordField passwordField;
     @FXML private PasswordField reenterField;
     @FXML private Label message;
+
+    // injected from LoginController
+    private AppController appController;
+    private UserStore userStore;
+
+    public void setAppController(AppController app) { this.appController = app; }
+    public void setUserStore(UserStore store) { this.userStore = store; }
 
     @FXML
     private void onRegister(ActionEvent e) {
@@ -35,14 +39,15 @@ public class RegisterController {
         }
 
         try {
-            Path dataDir = Paths.get("overbooked", "data");   // match LoginController
-            System.out.println("Register using data dir = " + dataDir.toAbsolutePath());
-            UserStore store = new UserStore(dataDir);
+            userStore.create(u, p);
 
-            store.create(u, p);
+            // return to login and keep using the same app and store
+            FXMLLoader fx = new FXMLLoader(Main.class.getResource("/login.fxml"));
+            Parent loginRoot = fx.load();
+            LoginController lc = fx.getController();
+            lc.setAppController(appController);
+            lc.setUserStore(userStore);
 
-            // go back to login
-            Parent loginRoot = FXMLLoader.load(Main.class.getResource("/login.fxml"));
             ((Node) e.getSource()).getScene().setRoot(loginRoot);
 
         } catch (IllegalStateException ex) {
@@ -60,8 +65,14 @@ public class RegisterController {
     @FXML
     private void onBack(ActionEvent e) {
         try {
-            Parent loginRoot = FXMLLoader.load(Main.class.getResource("/login.fxml"));
+            FXMLLoader fx = new FXMLLoader(Main.class.getResource("/login.fxml"));
+            Parent loginRoot = fx.load();
+            LoginController lc = fx.getController();
+            lc.setAppController(appController);
+            lc.setUserStore(userStore);
+
             ((Node) e.getSource()).getScene().setRoot(loginRoot);
+
         } catch (Exception ex) {
             ex.printStackTrace();
             message.setText("Failed to open login page.");
