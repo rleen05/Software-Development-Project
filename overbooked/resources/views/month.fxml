@@ -1,8 +1,58 @@
-<!-- Views/month -->
 <?xml version="1.0" encoding="UTF-8"?>
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.control.*?>
-<VBox xmlns:fx="http://javafx.com/fxml" spacing="10">
-  <Label text="Monthly View" styleClass="subtitle"/>
-  <Label text="(Show month grid with events)"/>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.RowConstraints?>
+
+<VBox xmlns:fx="http://javafx.com/fxml"
+      fx:controller="overbooked.MonthController"
+      spacing="8" fillWidth="true">
+
+  <!-- Header with navigation -->
+  <HBox spacing="8" alignment="CENTER_LEFT">
+    <Button text="◀" onAction="#prevMonth"/>
+    <!-- smaller title via CSS id -->
+    <Label fx:id="monthTitle" id="monthTitle" text="Month YYYY"/>
+    <Region HBox.hgrow="ALWAYS"/>
+    <Button text="▶" onAction="#nextMonth"/>
+  </HBox>
+
+  <!-- Calendar grid: 7 columns (Sun..Sat), header row + 6 week rows -->
+  <GridPane fx:id="monthGrid" hgap="6" vgap="6" VBox.vgrow="ALWAYS">
+    <padding><Insets top="4" right="4" bottom="4" left="4"/></padding>
+
+    <!-- 7 equal columns -->
+    <columnConstraints>
+      <ColumnConstraints percentWidth="14.2857"/>
+      <ColumnConstraints percentWidth="14.2857"/>
+      <ColumnConstraints percentWidth="14.2857"/>
+      <ColumnConstraints percentWidth="14.2857"/>
+      <ColumnConstraints percentWidth="14.2857"/>
+      <ColumnConstraints percentWidth="14.2857"/>
+      <ColumnConstraints percentWidth="14.2857"/>
+    </columnConstraints>
+
+    <!-- 1 header row + 6 data rows -->
+    <rowConstraints>
+      <RowConstraints vgrow="NEVER"/>   <!-- day-of-week header -->
+      <RowConstraints vgrow="ALWAYS"/>
+      <RowConstraints vgrow="ALWAYS"/>
+      <RowConstraints vgrow="ALWAYS"/>
+      <RowConstraints vgrow="ALWAYS"/>
+      <RowConstraints vgrow="ALWAYS"/>
+      <RowConstraints vgrow="ALWAYS"/>
+    </rowConstraints>
+
+    <!-- Header labels (styled with .dow) -->
+    <children>
+      <Label text="Sun" styleClass="dow" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
+      <Label text="Mon" styleClass="dow" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+      <Label text="Tue" styleClass="dow" GridPane.columnIndex="2" GridPane.rowIndex="0"/>
+      <Label text="Wed" styleClass="dow" GridPane.columnIndex="3" GridPane.rowIndex="0"/>
+      <Label text="Thu" styleClass="dow" GridPane.columnIndex="4" GridPane.rowIndex="0"/>
+      <Label text="Fri" styleClass="dow" GridPane.columnIndex="5" GridPane.rowIndex="0"/>
+      <Label text="Sat" styleClass="dow" GridPane.columnIndex="6" GridPane.rowIndex="0"/>
+    </children>
+  </GridPane>
 </VBox>

@@ -5,10 +5,10 @@
 
 <BorderPane xmlns="http://javafx.com/javafx/21"
             xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="overbooked.AppController"
             fx:id="root"
             styleClass="root shell">
 
-  <!-- Simple HBox top bar -->
   <top>
     <HBox fx:id="toolbar" spacing="8" alignment="CENTER_LEFT" styleClass="toolbar">
       <children>
@@ -19,22 +19,21 @@
             <MenuItem text="Monthly View" onAction="#showMonth"/>
             <SeparatorMenuItem/>
             <MenuItem text="Journal"      onAction="#showJournal"/>
-             <SeparatorMenuItem/>
-            <MenuItem text="Settings"      onAction="#showSettings"/>
+            <MenuItem text="Tasks"        onAction="#showTasks"/>
+            <SeparatorMenuItem/>
+            <MenuItem text="Settings"     onAction="#showSettings"/>
           </items>
         </MenuButton>
         <Label fx:id="titleLabel" id="appTitle" text="Overbooked" styleClass="title"/>
         <Region HBox.hgrow="ALWAYS"/>
         <Button text="Logout" onAction="#logout"/>
       </children>
-      <!-- give the top bar some padding using Insets -->
       <padding>
         <Insets top="8" right="12" bottom="8" left="12"/>
       </padding>
     </HBox>
   </top>
 
-  <!-- Center: we swap views into this StackPane -->
   <center>
     <StackPane fx:id="content">
       <padding>

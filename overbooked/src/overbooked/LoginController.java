@@ -10,14 +10,17 @@ import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+
 public class LoginController {
 
     @FXML private TextField usernameField;
     @FXML private PasswordField passwordField;
     @FXML private Label message;
-    @FXML private Button loginButton; // add fx:id="loginButton" in login.fxml for the button
+    @FXML private Button loginButton;
 
-    //inject from main
     private AppController appController;
     private UserStore userStore;
 
@@ -26,7 +29,6 @@ public class LoginController {
 
     @FXML
     public void initialize() {
-        // Optional quality of life
         if (loginButton != null) {
             loginButton.disableProperty().bind(
                 usernameField.textProperty().isEmpty()
@@ -52,7 +54,6 @@ public class LoginController {
                 passwordField.clear();
                 return;
             }
-
             if (!PasswordUtil.verifyPassword(p, user.getPasswordHash())) {
                 message.setText("Invalid password.");
                 passwordField.clear();
@@ -60,13 +61,28 @@ public class LoginController {
                 return;
             }
 
-            appController.setCurrentUser(user);
+            // session level managers
+            CalendarManager calendarManager = new CalendarManager();
 
-            FXMLLoader loader = new FXMLLoader(Main.class.getResource("/appShell.fxml"));
-            loader.setController(appController);
-            Parent appRoot = loader.load();
+            // TaskManager requires a Path
+            Path tasksPath = Paths.get("overbooked", "data", "default_user",
+                    user.getUsername() + "-tasks.json");
+            Files.createDirectories(tasksPath.getParent());
+            TaskManager taskManager = new TaskManager(tasksPath);
 
-            ((Node) e.getSource()).getScene().setRoot(appRoot);          
+            // register in the shared context for controllers to fetch
+            AppContext.setCalendarManager(calendarManager);
+            AppContext.setTaskManager(taskManager);
+
+            // load the app shell
+            FXMLLoader fx = new FXMLLoader(Main.class.getResource("/appShell.fxml"));
+            Parent appRoot = fx.load();
+
+            AppController app = fx.getController();
+            app.setCurrentUser(user);
+            app.init(user.getUsername());
+
+            ((Node) e.getSource()).getScene().setRoot(appRoot);
 
         } catch (Exception ex) {
             ex.printStackTrace();
@@ -82,9 +98,7 @@ public class LoginController {
             ResetPasswordController rc = fx.getController();
             rc.setAppController(appController);
             rc.setUserStore(userStore);
-
             ((Node) e.getSource()).getScene().setRoot(resetRoot);
-
         } catch (Exception ex) {
             ex.printStackTrace();
             message.setText("Failed to open reset password page.");
@@ -100,7 +114,6 @@ public class LoginController {
             rc.setAppController(appController);
             rc.setUserStore(userStore);
             ((Node) e.getSource()).getScene().setRoot(registerRoot);
-
         } catch (Exception ex) {
             ex.printStackTrace();
             message.setText("Failed to open registration page.");

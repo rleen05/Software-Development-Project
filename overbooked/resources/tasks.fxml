@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="overbooked.TasksController">
+  <center>
+    <VBox spacing="8">
+      <padding>
+        <Insets top="8" right="8" bottom="8" left="8" />
+      </padding>
+      <HBox spacing="8">
+        <TextField fx:id="newTaskTitle" promptText="New task title..." HBox.hgrow="ALWAYS"/>
+        <DatePicker fx:id="newTaskDueDate" prefWidth="120" promptText="Date"/>
+        
+        <!-- This is line 16. Ensure it's exactly like this. -->
+        <TextField fx:id="newTaskTime" promptText="HH:mm (24h)" prefWidth="100"/>
+        
+        <Button fx:id="addButton" text="Add" onAction="#onAdd"/>
+      </HBox>
+      <ListView fx:id="tasksListView" prefHeight="400" />
+    </VBox>
+  </center>
+  <right>
+    <VBox spacing="8" prefWidth="150"> 
+      <padding>
+        <Insets top="8" right="8" bottom="8" left="8" />
+      </padding>
+      
+      <Button fx:id="completeButton" text="Mark Complete" onAction="#onComplete" maxWidth="Infinity" />
+      <Button text="Delete" onAction="#onDelete" maxWidth="Infinity"/>
+      
+      <Label text="Overall Progress:" style="-fx-font-weight: bold;"/>
+      <ProgressBar fx:id="overallProgressBar" progress="0.0" maxWidth="Infinity" />
+      <Label fx:id="overallProgressLabel" text="0 Tasks" alignment="CENTER" maxWidth="Infinity" />
+      
+    </VBox>
+  </right>
+</BorderPane>

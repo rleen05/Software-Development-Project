@@ -1,10 +1,40 @@
-
-<!-- Views/week -->
 <?xml version="1.0" encoding="UTF-8"?>
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.control.*?>
-<VBox xmlns:fx="http://javafx.com/fxml" spacing="10">
-  <Label text="Weekly View" styleClass="subtitle"/>
-  <Label text="(Show this week’s calendar grid)"/>
-</VBox>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.RowConstraints?>
 
+<VBox xmlns:fx="http://javafx.com/fxml"
+      fx:controller="overbooked.WeekController"
+      spacing="8" fillWidth="true">
+
+  <!-- Header -->
+  <HBox spacing="8" alignment="CENTER_LEFT">
+    <Button text="◀" onAction="#prevWeek"/>
+    <Label fx:id="weekTitle" id="weekTitle" text="Week of MMM d, yyyy"/>
+    <Region HBox.hgrow="ALWAYS"/>
+    <Button text="▶" onAction="#nextWeek"/>
+  </HBox>
+
+  <!-- 7 equal columns for the week -->
+  <GridPane fx:id="weekGrid" hgap="10" vgap="10" VBox.vgrow="ALWAYS">
+    <padding><Insets top="4" right="4" bottom="4" left="4"/></padding>
+
+    <columnConstraints>
+      <ColumnConstraints percentWidth="14.2857"/>
+      <ColumnConstraints percentWidth="14.2857"/>
+      <ColumnConstraints percentWidth="14.2857"/>
+      <ColumnConstraints percentWidth="14.2857"/>
+      <ColumnConstraints percentWidth="14.2857"/>
+      <ColumnConstraints percentWidth="14.2857"/>
+      <ColumnConstraints percentWidth="14.2857"/>
+    </columnConstraints>
+
+    <!-- Row 0: headers, Row 1: tall columns -->
+    <rowConstraints>
+      <RowConstraints vgrow="NEVER"/>
+      <RowConstraints vgrow="ALWAYS"/>
+    </rowConstraints>
+  </GridPane>
+</VBox>

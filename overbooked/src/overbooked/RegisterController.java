@@ -9,6 +9,8 @@ import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 
+import java.net.URL;
+
 public class RegisterController {
 
     @FXML private TextField usernameField;
@@ -16,7 +18,7 @@ public class RegisterController {
     @FXML private PasswordField reenterField;
     @FXML private Label message;
 
-    // injected from LoginController
+    // injected from LoginController or Main
     private AppController appController;
     private UserStore userStore;
 
@@ -39,22 +41,24 @@ public class RegisterController {
         }
 
         try {
-            userStore.create(u, p);
+            // prefer the injected store, fall back to the app controller if available
+            UserStore store = this.userStore != null
+                    ? this.userStore
+                    : (this.appController != null ? this.appController.getUserStore() : null);
 
-            // return to login and keep using the same app and store
-            FXMLLoader fx = new FXMLLoader(Main.class.getResource("/login.fxml"));
-            Parent loginRoot = fx.load();
-            LoginController lc = fx.getController();
-            lc.setAppController(appController);
-            lc.setUserStore(userStore);
+            if (store == null) {
+                throw new IllegalStateException("UserStore not provided to RegisterController.");
+            }
 
+            store.create(u, p);
+
+            // go back to login and keep using the same app and store
+            Parent loginRoot = loadLoginAndWire();
             ((Node) e.getSource()).getScene().setRoot(loginRoot);
 
         } catch (IllegalStateException ex) {
-            // username already exists from UserStore.create
             message.setText("Username already exists.");
         } catch (IllegalArgumentException ex) {
-            // empty username or password guard from UserStore.create
             message.setText(ex.getMessage());
         } catch (Exception ex) {
             ex.printStackTrace();
@@ -65,17 +69,42 @@ public class RegisterController {
     @FXML
     private void onBack(ActionEvent e) {
         try {
-            FXMLLoader fx = new FXMLLoader(Main.class.getResource("/login.fxml"));
-            Parent loginRoot = fx.load();
-            LoginController lc = fx.getController();
-            lc.setAppController(appController);
-            lc.setUserStore(userStore);
-
+            Parent loginRoot = loadLoginAndWire();
             ((Node) e.getSource()).getScene().setRoot(loginRoot);
-
         } catch (Exception ex) {
             ex.printStackTrace();
             message.setText("Failed to open login page.");
         }
+    }
+
+    /** Load login.fxml from several candidate paths and wire shared dependencies. */
+    private Parent loadLoginAndWire() throws Exception {
+        String[] candidates = new String[] {
+            "/overbooked/resources/login.fxml",
+            "/resources/login.fxml",
+            "/login.fxml"
+        };
+
+        URL fxml = null;
+        for (String c : candidates) {
+            fxml = Main.class.getResource(c);
+            System.out.println("RegisterController tried: " + c + " -> " + fxml);
+            if (fxml != null) break;
+        }
+        if (fxml == null) {
+            throw new IllegalStateException("login.fxml not found on classpath.");
+        }
+
+        FXMLLoader fx = new FXMLLoader(fxml);
+        Parent loginRoot = fx.load();
+
+        LoginController lc = fx.getController();
+        if (lc != null) {
+            lc.setAppController(this.appController);
+            lc.setUserStore(this.userStore != null
+                    ? this.userStore
+                    : (this.appController != null ? this.appController.getUserStore() : null));
+        }
+        return loginRoot;
     }
 }
