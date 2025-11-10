@@ -9,25 +9,17 @@ $fxLib = "C:\Users\manbe\Tools\javafx-sdk-25\lib"
 # Java source and out folders
 $srcDir = Join-Path (Get-Location) "overbooked\src"
 $outDir = Join-Path (Get-Location) "overbooked\out"
-$projectRoot = Get-Location
 
-# file types to copy (preserve folder structure)
-$resourcePatterns = @("*.fxml","*.css","*.png","*.jpg","*.jpeg","*.svg","*.gif","*.properties")
+# --- This is the path to your FXML, CSS, and images ---
+$resourceSrcDir = Join-Path (Get-Location) "overbooked\resources"
+$resourceDestDir = Join-Path $outDir "resources"
+# ---
 
 # ---------------- helper functions ----------------
 function Ensure-Dir($path) {
     if (-not (Test-Path $path)) {
         New-Item -ItemType Directory -Path $path | Out-Null
     }
-}
-
-function Copy-ResourcePreserve($fileFullPath, $baseRoot, $destRoot) {
-    # copy fileFullPath to destRoot\<relative path from baseRoot>
-    $rel = $fileFullPath.Substring($baseRoot.Length).TrimStart('\','/')
-    $destFull = Join-Path $destRoot $rel
-    $destDir = Split-Path $destFull -Parent
-    Ensure-Dir $destDir
-    Copy-Item -Path $fileFullPath -Destination $destFull -Force
 }
 
 # ---------------- clean and compile ----------------
@@ -42,7 +34,6 @@ Ensure-Dir $outDir
 
 # compile .java files
 Write-Host "Compiling Java sources..."
-# compile all java sources in package folder (change if needed)
 $javaFiles = Get-ChildItem -Path $srcDir -Filter *.java -Recurse -File | ForEach-Object FullName
 if ($javaFiles.Count -eq 0) {
     Write-Error "No Java sources found under $srcDir"
@@ -64,32 +55,30 @@ if ($proc.ExitCode -ne 0) {
 }
 Write-Host "Compilation succeeded."
 
-# ---------------- copy resources (preserve structure) ----------------
-Write-Host "Copying resource files (preserving folder structure) ..."
+# ---------------- copy resources (THE FIX) ----------------
+Write-Host "Copying resource files..."
+if (Test-Path $resourceSrcDir) {
+    # This copies C:\...\overbooked\resources\*
+    # to C:\...\overbooked\out\resources\
+    # This is exactly what /resources/month.fxml needs.
+    Write-Host "Found source: $resourceSrcDir"
+    Write-Host "Copying all FXML, CSS, PNG files to: $resourceDestDir"
+    Ensure-Dir $resourceDestDir
+    # This command copies all files *inside* $resourceSrcDir to $resourceDestDir
+    Copy-Item -Path (Join-Path $resourceSrcDir "*") -Destination $resourceDestDir -Recurse -Force
+    
+    # We still need login.fxml at the root for your LoginController
+    $loginFile = Join-Path $resourceSrcDir "login.fxml"
+    if (Test-Path $loginFile) {
+        Copy-Item -Path $loginFile -Destination (Join-Path $outDir "login.fxml") -Force
+        Write-Host "Copied login.fxml to classpath root."
+    }
 
-# We'll scan the entire 'overbooked' folder for resource files and copy them into out preserving the path relative to 'overbooked'
-$resourceRoot = Join-Path (Get-Location) "overbooked"
-foreach ($pattern in $resourcePatterns) {
-    Get-ChildItem -Path $resourceRoot -Filter $pattern -Recurse -File -ErrorAction SilentlyContinue |
-        ForEach-Object {
-            Copy-ResourcePreserve $_.FullName $resourceRoot $outDir
-        }
+} else {
+    Write-Warning "Resource folder not found at: $resourceSrcDir"
 }
-
-# Additionally, ensure top-level copies of login.fxml and application.css exist in classpath root
-# (This keeps existing Main.getResource("/login.fxml") working.)
-$maybeLogin = Get-ChildItem -Path $resourceRoot -Filter "login.fxml" -Recurse -File -ErrorAction SilentlyContinue | Select-Object -First 1
-if ($maybeLogin) {
-    Copy-Item -Path $maybeLogin.FullName -Destination (Join-Path $outDir "login.fxml") -Force
-    Write-Host "Copied login.fxml to classpath root."
-}
-$maybeCss = Get-ChildItem -Path $resourceRoot -Filter "application.css" -Recurse -File -ErrorAction SilentlyContinue | Select-Object -First 1
-if ($maybeCss) {
-    Copy-Item -Path $maybeCss.FullName -Destination (Join-Path $outDir "application.css") -Force
-    Write-Host "Copied application.css to classpath root."
-}
-
 Write-Host "Resource copy finished."
+
 
 # ---------------- run the app ----------------
 Write-Host "Running the application..."
@@ -97,7 +86,7 @@ $javaArgs = @(
     "--module-path", $fxLib,
     "--add-modules", "javafx.controls,javafx.fxml",
     "--enable-native-access=javafx.graphics",
-    "-cp", $outDir,
+    "-cp", $outDir, # The output directory is the classpath
     "overbooked.Main"
 )
 Start-Process -FilePath "java" -ArgumentList $javaArgs -NoNewWindow -Wait

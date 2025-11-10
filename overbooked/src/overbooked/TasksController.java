@@ -2,6 +2,7 @@ package overbooked;
 
 import javafx.application.Platform;
 import javafx.collections.FXCollections;
+import javafx.concurrent.Task;
 import javafx.fxml.FXML;
 import javafx.geometry.Pos;
 import javafx.scene.control.*;
@@ -10,15 +11,23 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.Comparator;
 import java.util.List;
-import java.util.UUID;
 
 public class TasksController {
     @FXML private ListView<overbooked.Task> tasksListView; // Use full name
     @FXML private TextField newTaskTitle;
     @FXML private DatePicker newTaskDueDate;
+    
+    // --- NEW FXML FIELD ---
+    @FXML private TextField newTaskTime;
+    // --- END NEW FXML FIELD ---
+    
     @FXML private Button addButton;
     @FXML private Button completeButton;
     
@@ -57,6 +66,10 @@ public class TasksController {
             private final HBox layout = new HBox(5, progressCombo, progressBar, textVBox);
             private overbooked.Task currentTask;
             private boolean isUpdating = false;
+            
+            // --- NEW FORMATTER FOR TIME ---
+            private final DateTimeFormatter dtf = DateTimeFormatter.ofPattern("yyyy-MM-dd 'at' HH:mm");
+
 
             {
                 titleLabel.setStyle("-fx-font-weight: bold;");
@@ -100,17 +113,25 @@ public class TasksController {
                         progressBar.setStyle("-fx-accent: #007bff;"); // Blue
                     }
                     titleLabel.setText(task.getTitle());
-                    if (task.getDueDate() != null) {
-                        dueLabel.setText("Due: " + task.getDueDate().format(df));
-                        if (!task.isCompleted() && task.isOverdue()) {
-                            dueLabel.setStyle("-fx-text-fill: red; -fx-font-style: italic;");
-                        } else {
-                            dueLabel.setStyle("-fx-text-fill: gray;");
-                        }
+                    
+                    // --- FIX 2: UPDATED DISPLAY LOGIC ---
+                    String dueText = "No due date";
+                    if (task.getScheduledFor() != null) {
+                        // If we have a specific time, show it
+                        dueText = "Due: " + task.getScheduledFor().format(dtf);
+                    } else if (task.getDueDate() != null) {
+                        // Otherwise, fall back to just the date
+                        dueText = "Due: " + task.getDueDate().format(df);
+                    }
+                    dueLabel.setText(dueText);
+
+                    if (!task.isCompleted() && task.isOverdue()) {
+                        dueLabel.setStyle("-fx-text-fill: red; -fx-font-style: italic;");
                     } else {
-                        dueLabel.setText("No due date");
                         dueLabel.setStyle("-fx-text-fill: gray;");
                     }
+                    // --- END FIX 2 ---
+                    
                     setGraphic(layout);
                     setText(null);
                 }
@@ -218,6 +239,7 @@ public class TasksController {
         updateOverallProgress(); // <-- Renamed
     }
 
+    // --- UPDATED onAdd METHOD ---
     @FXML
     private void onAdd() {
         String title = newTaskTitle.getText();
@@ -225,18 +247,47 @@ public class TasksController {
             overallProgressLabel.setText("Enter title"); // Show temp error
             return; 
         }
-        var date = newTaskDueDate.getValue();
-        overbooked.Task t = new overbooked.Task(title, date, "General");
+        
+        LocalDate date = newTaskDueDate.getValue();
+        String timeString = newTaskTime.getText();
+        
+        // 1. Create the basic task
+        overbooked.Task t = new overbooked.Task(title, null, "General");
+        
+        // 2. Check for date and time
+        if (date != null) {
+            if (timeString != null && !timeString.isBlank()) {
+                // Time is provided, use scheduledFor
+                try {
+                    LocalTime time = LocalTime.parse(timeString); // Expects "HH:mm"
+                    t.setScheduledFor(date.atTime(time));
+                    // --- FIX 1: ALSO SET THE DUE DATE ---
+                    t.setDueDate(date); 
+                    // --- END FIX 1 ---
+                } catch (DateTimeParseException ex) {
+                    overallProgressLabel.setText("Invalid time. Use HH:mm format.");
+                    return; // Stop
+                }
+            } else {
+                // Only date is provided, use dueDate
+                t.setDueDate(date);
+                t.setScheduledFor(null);
+            }
+        }
+        
+        // 3. Create the task in the manager
         try { 
             manager.createTask(t); 
             newTaskTitle.clear(); 
             newTaskDueDate.setValue(null); 
+            newTaskTime.clear(); // <-- Clear the new time field
         }
         catch (Exception ex) { 
             ex.printStackTrace(); 
             overallProgressLabel.setText("Failed to add"); // Show temp error
         }
     }
+    // --- END UPDATED onAdd METHOD ---
 
     @FXML
     private void onComplete() {
@@ -284,4 +335,3 @@ public class TasksController {
         }
     }
 }
-

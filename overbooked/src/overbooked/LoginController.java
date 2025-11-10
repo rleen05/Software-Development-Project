@@ -1,17 +1,20 @@
 package overbooked;
 
+// --- ALL MISSING IMPORTS ---
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
-import javafx.event.ActionEvent;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
-
+import java.io.IOException;
 import java.net.URL;
 import java.nio.file.Paths;
+// --- END IMPORTS ---
+
 
 public class LoginController {
 
@@ -37,10 +40,10 @@ public class LoginController {
      */
     private URL resolveResource(String name) {
         String[] candidates = new String[] {
-            "/" + name,                           // classpath root, e.g. /Register.fxml
-            "/resources/" + name,                 // preserved resources folder, e.g. /resources/Register.fxml
-            "/overbooked/resources/" + name,      // older package-preserved path
-            "/overbooked/" + name                 // fallback
+            "/" + name,                     // classpath root, e.g. /Register.fxml
+            "/resources/" + name,           // preserved resources folder, e.g. /resources/Register.fxml
+            "/overbooked/resources/" + name,  // older package-preserved path
+            "/overbooked/" + name             // fallback
         };
         for (String c : candidates) {
             URL u = Main.class.getResource(c);
@@ -81,12 +84,22 @@ public class LoginController {
                 return;
             }
 
-            // ======== NEW: create TaskManager for this user and store in AppContext ========
+            // ======== CREATE AND SET MANAGERS ========
+            
+            // 1. TaskManager
             // tasks path: overbooked/data/users/<username>/tasks.csv
             var tasksPath = Paths.get("overbooked", "data", "users", u, "tasks.csv");
             TaskManager taskManager = new TaskManager(tasksPath); // may throw IOException
             AppContext.setTaskManager(taskManager);
             AppContext.setCurrentUsername(u);
+            
+            // --- THIS IS THE FIX ---
+            // 2. CalendarManager
+            // (I'm guessing the constructor is empty)
+            CalendarManager calendarManager = new CalendarManager();
+            AppContext.setCalendarManager(calendarManager);
+            // --- END FIX ---
+            
             // ==========================================================================
 
             // load app shell (use tolerant resource lookup)

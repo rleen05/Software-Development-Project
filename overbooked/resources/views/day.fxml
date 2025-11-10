@@ -1,10 +1,30 @@
-
-<!-- Views/days -->
 <?xml version="1.0" encoding="UTF-8"?>
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.control.*?>
-<VBox xmlns:fx="http://javafx.com/fxml" spacing="10">
-  <Label text="Daily View" styleClass="subtitle"/>
-  <Label text="(Show today’s events here)"/>
-</VBox>
+<?import javafx.geometry.Insets?>
 
+<VBox xmlns:fx="http://javafx.com/fxml"
+      fx:controller="overbooked.DayController"
+      spacing="8" fillWidth="true">
+
+  <!-- Header -->
+  <HBox spacing="8" alignment="CENTER_LEFT">
+    <Button text="◀" onAction="#prevDay"/>
+    <Label fx:id="dayTitle" id="dayTitle" text="EEEE, MMM d, yyyy"/>
+    <Region HBox.hgrow="ALWAYS"/>
+    <Button text="▶" onAction="#nextDay"/>
+  </HBox>
+
+  <!-- 24-hour timeline -->
+  <!-- Give the ScrollPane an id so we can style it to transparent -->
+  <ScrollPane id="dayScroll" fitToWidth="true" VBox.vgrow="ALWAYS" hbarPolicy="NEVER" vbarPolicy="AS_NEEDED">
+    <content>
+      <!-- This VBox becomes a dark card via CSS -->
+      <VBox fx:id="dayList" styleClass="day-container" spacing="10">
+        <padding>
+          <Insets top="12" right="12" bottom="12" left="12"/>
+        </padding>
+      </VBox>
+    </content>
+  </ScrollPane>
+</VBox>
