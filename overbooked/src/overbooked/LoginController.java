@@ -48,33 +48,41 @@ public class LoginController {
         }
 
         try {
-            User user = userStore.find(u);
-            if (user == null) {
-                message.setText("User does not exist. Please register.");
-                passwordField.clear();
-                return;
+            UserStore store = this.userStore != null
+                    ? this.userStore
+                    : (this.appController != null ? this.appController.getUserStore() : null);
+
+            if (store == null) {
+                throw new IllegalStateException("UserStore not provided to LoginController.");
             }
-            if (!PasswordUtil.verifyPassword(p, user.getPasswordHash())) {
-                message.setText("Invalid password.");
+
+            User user = store.authenticate(u, p);
+
+            if (user == null) {
+                // either user not found or password check failed
+                message.setText("Invalid username or password.");
                 passwordField.clear();
                 passwordField.requestFocus();
                 return;
             }
 
-            // session level managers
+            // from here down, keep your existing code:
+            // create CalendarManager
+            // create TaskManager
+            // put them in AppContext
+            // load appShell.fxml
+            // set current user and switch scene
+
             CalendarManager calendarManager = new CalendarManager();
 
-            // TaskManager requires a Path
             Path tasksPath = Paths.get("overbooked", "data", "default_user",
                     user.getUsername() + "-tasks.json");
             Files.createDirectories(tasksPath.getParent());
             TaskManager taskManager = new TaskManager(tasksPath);
 
-            // register in the shared context for controllers to fetch
             AppContext.setCalendarManager(calendarManager);
             AppContext.setTaskManager(taskManager);
 
-            // load the app shell
             FXMLLoader fx = new FXMLLoader(Main.class.getResource("/appShell.fxml"));
             Parent appRoot = fx.load();
 
@@ -84,11 +92,14 @@ public class LoginController {
 
             ((Node) e.getSource()).getScene().setRoot(appRoot);
 
+        } catch (IllegalArgumentException ex) {
+            message.setText(ex.getMessage());
         } catch (Exception ex) {
             ex.printStackTrace();
             message.setText("Login failed due to an error.");
         }
     }
+
 
     @FXML
     private void onForgot(ActionEvent e) {
