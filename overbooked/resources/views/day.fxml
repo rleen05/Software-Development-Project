@@ -15,9 +15,19 @@
     <Button text="▶" onAction="#nextDay"/>
   </HBox>
 
+    <!-- Nav buttons -->
+  <HBox spacing="8">
+    <Button text="Daily" disable="true"/>
+    <Button text="Weekly" onAction="#goToWeek"/>
+    <Button text="Monthly" onAction="#goToMonth"/>
+  </HBox>
+
+
   <!-- 24-hour timeline -->
   <!-- Give the ScrollPane an id so we can style it to transparent -->
-  <ScrollPane id="dayScroll" fitToWidth="true" VBox.vgrow="ALWAYS" hbarPolicy="NEVER" vbarPolicy="AS_NEEDED">
+  <ScrollPane fx:id="dayScroll" fitToWidth="true"
+            VBox.vgrow="ALWAYS"
+            hbarPolicy="NEVER" vbarPolicy="AS_NEEDED">
     <content>
       <!-- This VBox becomes a dark card via CSS -->
       <VBox fx:id="dayList" styleClass="day-container" spacing="10">

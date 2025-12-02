@@ -18,18 +18,18 @@
         <!-- This is line 16. Ensure it's exactly like this. -->
         <TextField fx:id="newTaskTime" promptText="HH:mm (24h)" prefWidth="100"/>
         
-        <Button fx:id="addButton" text="Add" onAction="#onAdd"/>
+        <Button fx:id="addButton" text="Add" onAction="#onAdd" />
       </HBox>
       <ListView fx:id="tasksListView" prefHeight="400" />
     </VBox>
   </center>
   <right>
-    <VBox spacing="8" prefWidth="150"> 
+    <VBox spacing="8" prefWidth="190"> 
       <padding>
         <Insets top="8" right="8" bottom="8" left="8" />
       </padding>
       
-      <Button fx:id="completeButton" text="Mark Complete" onAction="#onComplete" maxWidth="Infinity" />
+      <Button fx:id="completeButton" text="Mark Complete" onAction="#onComplete" maxWidth="Infinity" prefWidth="180" style="-fx-font-size: 17px;" />
       <Button text="Delete" onAction="#onDelete" maxWidth="Infinity"/>
       
       <Label text="Overall Progress:" style="-fx-font-weight: bold;"/>

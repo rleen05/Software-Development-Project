@@ -22,6 +22,9 @@ import java.time.format.DateTimeParseException;
 import java.util.Comparator;
 import java.util.List;
 
+import javafx.scene.paint.Color;
+
+
 public class TasksController {
 
     // UI refs
@@ -156,12 +159,11 @@ public class TasksController {
 
         javafx.concurrent.Task<List<overbooked.Task>> loadTask = new javafx.concurrent.Task<>() {
             @Override
-            protected List<overbooked.Task> call() throws Exception {
-                manager.loadFromFile();
+                protected List<overbooked.Task> call() throws Exception {
                 List<overbooked.Task> tasks = manager.listTasks();
                 tasks.sort(taskComparator);
                 return tasks;
-            }
+                }
         };
 
         loadTask.setOnSucceeded(e -> {
@@ -301,4 +303,42 @@ public class TasksController {
             }
         }
     }
+
+    public void applyTheme(Theme t) {
+        if (t == null) return;
+
+        String bg   = toHex(t.bg);
+        String rows = toHex(t.rows != null ? t.rows : t.bg);
+        String text = toHex(t.text);
+
+        // main list background uses rows color so it matches journal cards
+        if (tasksListView != null) {
+            tasksListView.setStyle(
+                "-fx-control-inner-background: " + rows + ";" +
+                "-fx-background-color: " + rows + ";"
+            );
+         }
+
+    // inputs at the top
+    if (newTaskTitle != null) {
+        newTaskTitle.setStyle("-fx-text-fill: " + text + ";");
+    }
+    if (newTaskTime != null) {
+        newTaskTime.setStyle("-fx-text-fill: " + text + ";");
+    }
+
+    // progress label
+    if (overallProgressLabel != null) {
+        overallProgressLabel.setStyle("-fx-text-fill: " + text + ";");
+    }
+}
+
+
+    private static String toHex(Color c) {
+        int r = (int)Math.round(c.getRed() * 255);
+        int g = (int)Math.round(c.getGreen() * 255);
+        int b = (int)Math.round(c.getBlue() * 255);
+        return String.format("#%02X%02X%02X", r, g, b);
+    }
+
 }

@@ -18,18 +18,16 @@ public class AppController {
 
     private JournalController journalController;
 
+    // tracks whichever controller is currently in the center
+    private Object currentCenterController;
+
     @FXML private StackPane content;
     @FXML private MenuButton hamburger;
     @FXML private Label titleLabel;
     @FXML private BorderPane root;
     @FXML private HBox toolbar;
 
-    private Theme currentTheme = new Theme(
-            javafx.scene.paint.Color.web("#1b1033"),
-            javafx.scene.paint.Color.web("#2a1b4d"),
-            javafx.scene.paint.Color.web("#ffffff"),
-            null
-    );
+    private Theme currentTheme = Theme.DEFAULT;
 
     private final UserStore userStore = new UserStore();
     private User currentUser;
@@ -42,12 +40,23 @@ public class AppController {
     public User getCurrentUser() { return currentUser; }
     public UserStore getUserStore() { return userStore; }
 
-    public void init(String username) {
+   public void init(String username) {
         if (username != null) {
             this.currentUser = userStore.find(username);
         }
         loadThemeFor(username != null ? username : "default");
+
+        // make sure tasks are loaded from file BEFORE any calendar view uses them
+        TaskManager tm = AppContext.getTaskManager();
+        if (tm != null) {
+            try {
+                tm.loadFromFile();
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        }
     }
+
 
     private void setTitle(String s) {
         if (titleLabel != null) titleLabel.setText(s);
@@ -57,7 +66,13 @@ public class AppController {
     public void initialize() {
         setTitle("Monthly Calendar");
         loadCenter("/views/month.fxml");
+
+        // apply whatever theme we currently have
         ThemeManager.applyTheme(currentTheme, root, toolbar, titleLabel, hamburger);
+
+        if (content != null) {
+            content.setStyle("-fx-background-color: " + toHex(currentTheme.bg) + ";");
+        }
     }
 
     public void openDayView() {
@@ -65,22 +80,31 @@ public class AppController {
         loadCenter("/views/day.fxml");
     }
 
-    @FXML
-    private void showDay(ActionEvent e) {
-        setTitle("Daily Calendar");
-        loadCenter("/views/day.fxml");
-    }
-
-    @FXML
-    private void showWeek(ActionEvent e) {
+    public void openWeekView()
+    {
         setTitle("Weekly Calendar");
         loadCenter("/views/week.fxml");
     }
 
-    @FXML
-    private void showMonth(ActionEvent e) {
+    public void openMonthView() 
+    {
         setTitle("Monthly Calendar");
         loadCenter("/views/month.fxml");
+    }
+
+    @FXML
+    private void showDay(ActionEvent e) {
+        openDayView();
+    }
+
+    @FXML
+    private void showWeek(ActionEvent e) {
+        openWeekView();
+    }
+
+    @FXML
+    private void showMonth(ActionEvent e) {
+        openMonthView();
     }
 
     @FXML
@@ -97,6 +121,8 @@ public class AppController {
             Parent journalRoot = loader.load();
 
             journalController = loader.getController();
+            currentCenterController = journalController;
+
             journalController.setUserStore(userStore);
             journalController.init(currentUser != null ? currentUser.getUsername() : null);
             journalController.applyTheme(currentTheme);
@@ -109,44 +135,65 @@ public class AppController {
 
     private void loadCenter(String fxmlPath) {
         try {
+            // when we switch away from the journal view, clear this special reference
             journalController = null;
 
             FXMLLoader loader = new FXMLLoader(Main.class.getResource(fxmlPath));
             Node view = loader.load();
 
             Object controller = loader.getController();
+            currentCenterController = controller;
+
             TaskManager tm = AppContext.getTaskManager();
 
-            if (controller instanceof MonthController mc) {
+           if (controller instanceof MonthController mc) {
                 mc.setAppController(this);
-                if (tm != null) {
-                    mc.setTaskManager(tm);
-                    mc.refreshMonth();
-                    tm.addChangeListener(() -> Platform.runLater(mc::refreshMonth));
-                } else {
-                    mc.refreshMonth();
-                }
+
+            // Use the app selected date to choose which month to show
+            mc.setAnchorDate(selectedDate);
+
+            if (tm != null) {
+                mc.setTaskManager(tm);
+                mc.refreshMonth();
+                tm.addChangeListener(() -> Platform.runLater(mc::refreshMonth));
+            } else {
+                
+            mc.refreshMonth();
+
+            }
+            mc.applyTheme(currentTheme);
+
+
             } else if (controller instanceof WeekController wc) {
                 wc.setAppController(this);
-                if (tm != null) {
-                    wc.setTaskManager(tm);
-                    wc.refreshWeek();
-                    tm.addChangeListener(() -> Platform.runLater(wc::refreshWeek));
-                } else {
-                    wc.refreshWeek();
-                }
+                wc.setAnchorDate(selectedDate);  // new line: use the app selected date
+
+            if (tm != null) {
+                wc.setTaskManager(tm);
+                wc.refreshWeek();
+                tm.addChangeListener(() -> Platform.runLater(wc::refreshWeek));
+            } else {
+            wc.refreshWeek();
+            }
+            wc.applyTheme(currentTheme);
+
             } else if (controller instanceof DayController dc) {
                 dc.setAppController(this);
-                if (tm != null) {
-                    dc.setTaskManager(tm);
-                    dc.refreshDay();
-                    tm.addChangeListener(() -> Platform.runLater(dc::refreshDay));
-                } else {
-                    dc.refreshDay();
-                }
-            } else if (controller instanceof TasksController tc) {
+                dc.setShownDate(selectedDate);   // use the date the app stored
+
+        if (tm != null) {
+            dc.setTaskManager(tm);
+            dc.refreshDay();
+            tm.addChangeListener(() -> Platform.runLater(dc::refreshDay));
+        } else {
+            dc.refreshDay();
+        }
+        dc.applyTheme(currentTheme);
+
+        } else if (controller instanceof TasksController tc) {
                 tc.setAppController(this);
                 tc.attachManagerIfMissing();
+                tc.applyTheme(currentTheme);
             }
 
             content.getChildren().setAll(view);
@@ -183,6 +230,10 @@ public class AppController {
             Parent view = fx.load();
             SettingsController sc = fx.getController();
             sc.init(this, currentTheme);
+
+            // settings is a special view, do not treat it as the main center controller
+            currentCenterController = null;
+
             content.getChildren().setAll(view);
         } catch (Exception ex) {
             ex.printStackTrace();
@@ -195,21 +246,43 @@ public class AppController {
 
     void applyUserTheme(Theme t) {
         currentTheme = t;
+
+        // frame chrome
         ThemeManager.applyTheme(t, root, toolbar, titleLabel, hamburger);
+
+        // main background behind all views
+        if (content != null) {
+            content.setStyle("-fx-background-color: " + toHex(t.bg) + ";");
+        }
+
+        // center view
+        if (currentCenterController instanceof MonthController mc) {
+            mc.applyTheme(t);
+        } else if (currentCenterController instanceof WeekController wc) {
+            wc.applyTheme(t);
+        } else if (currentCenterController instanceof DayController dc) {
+            dc.applyTheme(t);
+        } else if (currentCenterController instanceof TasksController tc) {
+            tc.applyTheme(t);
+        }
+
+        // journal view if loaded
         if (journalController != null) {
             journalController.applyTheme(t);
         }
+
         persistThemeForCurrentUser();
     }
 
     private java.nio.file.Path themeFileFor(String user) {
-        return java.nio.file.Paths.get("overbooked","data","default_user", user + ".properties");
+        // single global app theme file for now
+        return java.nio.file.Paths.get("overbooked", "data", "default_user", "theme.properties");
     }
 
     private static String toHex(javafx.scene.paint.Color c) {
-        int r = (int)Math.round(c.getRed()*255);
-        int g = (int)Math.round(c.getGreen()*255);
-        int b = (int)Math.round(c.getBlue()*255);
+        int r = (int) Math.round(c.getRed() * 255);
+        int g = (int) Math.round(c.getGreen() * 255);
+        int b = (int) Math.round(c.getBlue() * 255);
         return String.format("#%02X%02X%02X", r, g, b);
     }
 
@@ -227,14 +300,35 @@ public class AppController {
             p.setProperty("toolbar", toHex(currentTheme.toolbar));
             p.setProperty("text", toHex(currentTheme.text));
             p.setProperty("rows", currentTheme.rows == null ? "auto" : toHex(currentTheme.rows));
-            try (var out = java.nio.file.Files.newOutputStream(f)) { p.store(out, "overbooked theme"); }
-        } catch (Exception ignore) {}
+            try (var out = java.nio.file.Files.newOutputStream(f)) {
+                p.store(out, "overbooked theme");
+            }
+        } catch (Exception ignore) { }
     }
 
     private void loadThemeFor(String user) {
         var f = themeFileFor(user);
         if (!java.nio.file.Files.exists(f)) {
+            // use whatever default currentTheme we already have
             ThemeManager.applyTheme(currentTheme, root, toolbar, titleLabel, hamburger);
+
+            if (content != null) {
+                content.setStyle("-fx-background-color: " + toHex(currentTheme.bg) + ";");
+            }
+
+            // also re theme center and journal
+            if (currentCenterController instanceof MonthController mc) {
+                mc.applyTheme(currentTheme);
+            } else if (currentCenterController instanceof WeekController wc) {
+                wc.applyTheme(currentTheme);
+            } else if (currentCenterController instanceof DayController dc) {
+                dc.applyTheme(currentTheme);
+            } else if (currentCenterController instanceof TasksController tc) {
+                tc.applyTheme(currentTheme);
+            }
+            if (journalController != null) {
+                journalController.applyTheme(currentTheme);
+            }
             return;
         }
         try (var in = java.nio.file.Files.newInputStream(f)) {
@@ -247,13 +341,48 @@ public class AppController {
 
             var rowsProp = p.getProperty("rows", "auto");
             javafx.scene.paint.Color rows =
-                "auto".equalsIgnoreCase(rowsProp) ? null : javafx.scene.paint.Color.web(rowsProp);
+                    "auto".equalsIgnoreCase(rowsProp) ? null : javafx.scene.paint.Color.web(rowsProp);
 
             currentTheme = new Theme(bg, tb, txt, rows);
+
             ThemeManager.applyTheme(currentTheme, root, toolbar, titleLabel, hamburger);
-            if (journalController != null) journalController.applyTheme(currentTheme);
+
+            if (content != null) {
+                content.setStyle("-fx-background-color: " + toHex(currentTheme.bg) + ";");
+            }
+
+            if (currentCenterController instanceof MonthController mc) {
+                mc.applyTheme(currentTheme);
+            } else if (currentCenterController instanceof WeekController wc) {
+                wc.applyTheme(currentTheme);
+            } else if (currentCenterController instanceof DayController dc) {
+                dc.applyTheme(currentTheme);
+            } else if (currentCenterController instanceof TasksController tc) {
+                tc.applyTheme(currentTheme);
+            }
+
+            if (journalController != null) {
+                journalController.applyTheme(currentTheme);
+            }
         } catch (Exception ignore) {
             ThemeManager.applyTheme(currentTheme, root, toolbar, titleLabel, hamburger);
+
+            if (content != null) {
+                content.setStyle("-fx-background-color: " + toHex(currentTheme.bg) + ";");
+            }
+
+            if (currentCenterController instanceof MonthController mc) {
+                mc.applyTheme(currentTheme);
+            } else if (currentCenterController instanceof WeekController wc) {
+                wc.applyTheme(currentTheme);
+            } else if (currentCenterController instanceof DayController dc) {
+                dc.applyTheme(currentTheme);
+            } else if (currentCenterController instanceof TasksController tc) {
+                tc.applyTheme(currentTheme);
+            }
+            if (journalController != null) {
+                journalController.applyTheme(currentTheme);
+            }
         }
     }
 }

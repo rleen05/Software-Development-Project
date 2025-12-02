@@ -13,6 +13,9 @@ import java.time.YearMonth;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import javafx.scene.paint.Color;
+import javafx.event.ActionEvent;
+
 public class MonthController {
 
     @FXML private Label monthTitle;
@@ -26,6 +29,12 @@ public class MonthController {
     public void setAppController(AppController a) { this.app = a; }
     public void setTaskManager(TaskManager tm) { this.taskManager = tm; }
 
+    public void setAnchorDate(LocalDate d) {
+        if (d != null) {
+            this.shown = YearMonth.from(d);
+        }
+    }
+
     @FXML
     public void initialize() {
         render();
@@ -38,6 +47,16 @@ public class MonthController {
     private void nextMonth() { shown = shown.plusMonths(1); render(); }
 
     public void refreshMonth() { render(); }
+
+    @FXML
+    private void goToDay(ActionEvent e) {
+        if (app != null) app.openDayView();
+    }
+
+    @FXML
+    private void goToWeek(ActionEvent e) {
+        if (app != null) app.openWeekView();
+    }
 
     private void render() {
         monthTitle.setText(shown.getMonth().name() + " " + shown.getYear());
@@ -101,4 +120,29 @@ public class MonthController {
             return false;
         }).collect(Collectors.toList());
     }
+
+    public void applyTheme(Theme t) {
+        if (t == null) return;
+
+        String bg   = toHex(t.bg);
+        String text = toHex(t.text);
+
+        // Background for the month grid
+        if (monthGrid != null) {
+            monthGrid.setStyle("-fx-background-color: " + bg + ";");
+        }
+
+        // Month title text color
+        if (monthTitle != null) {
+            monthTitle.setStyle("-fx-text-fill: " + text + ";");
+        }
+    }
+
+    private static String toHex(Color c) {
+        int r = (int) Math.round(c.getRed() * 255);
+        int g = (int) Math.round(c.getGreen() * 255);
+        int b = (int) Math.round(c.getBlue() * 255);
+        return String.format("#%02X%02X%02X", r, g, b);
+    }
 }
+

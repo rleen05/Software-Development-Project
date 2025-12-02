@@ -18,6 +18,12 @@
     <Button text="▶" onAction="#nextMonth"/>
   </HBox>
 
+    <HBox spacing="8">
+    <Button text="Daily" onAction="#goToDay"/>
+    <Button text="Weekly" onAction="#goToWeek"/>
+    <Button text="Monthly" disable="true"/>
+  </HBox>
+
   <!-- Calendar grid: 7 columns (Sun..Sat), header row + 6 week rows -->
   <GridPane fx:id="monthGrid" hgap="6" vgap="6" VBox.vgrow="ALWAYS">
     <padding><Insets top="4" right="4" bottom="4" left="4"/></padding>
