@@ -9,6 +9,16 @@
       fx:id="root"
       spacing="16">
 
+  <Label text="Theme presets"/>
+
+
+  <HBox spacing="8">
+    <Button fx:id="purpleThemeBtn" text="Default"/>
+    <Button fx:id="pinkThemeBtn" text="Pink"/>
+    <Button fx:id="greenThemeBtn" text="Green"/>
+    <Button fx:id="blueThemeBtn" text="Blue"/>
+  </HBox>
+
   <padding>
     <Insets top="20" right="20" bottom="20" left="20"/>
   </padding>

@@ -1,13 +1,18 @@
 package overbooked;
 
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.UUID;
+
 
 public class JournalEntry {
     private  UUID id = UUID.randomUUID(); //unique identifier for each journal entry
     private LocalDate date; //Date the entry was made
     private int mood; // 1–5
     private String note; //description or note from the user
+
+    private static final DateTimeFormatter DISPLAY_FMT =
+        DateTimeFormatter.ofPattern("MMMM d, yyyy");
 
 
     //Contructor used for creating new journal entry/makes new id
@@ -41,9 +46,13 @@ public class JournalEntry {
 
 
     //Returns a short string representation of the journal entry
-    @Override
+   @Override
     public String toString() {
-        return String.format("[%s] %s | mood=%d | %s",
-                id.toString().substring(0, 8), date, mood, note);
-    }
+        String dateStr = date != null ? date.format(DISPLAY_FMT) : "";
+        return String.format("%s | mood=%d | %s",
+            dateStr,
+            mood,
+            note);
+        }
+
 }
