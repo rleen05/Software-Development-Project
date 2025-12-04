@@ -230,7 +230,7 @@
 .Social   { -fx-background-color: #fd7e14; }
 .HW, .Homework { -fx-background-color: #dc3545; }
 
-/* ---------------- Utility font classes ---------------- */
+/*  Utility font classes  */
 .big-text  { -fx-font-size: 18px; -fx-font-weight: 700; }
 .small-text{ -fx-font-size: 11px; }
 .serif     { -fx-font-family: "Times New Roman", Georgia, serif; }

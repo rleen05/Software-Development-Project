@@ -1,0 +1,32 @@
+/* Root layout theme awareness */
+.root {
+    -fx-background-color: transparent;
+}
+
+/* MOOD RING BASE CIRCLE */
+
+#glowCircle {
+    -fx-stroke-width: 6px;
+    -fx-stroke: linear-gradient(to bottom right,
+        #ffbad2, #ff9cc6, #ff7bb8
+    );
+    -fx-fill: rgba(255, 255, 255, 0.15);
+
+    /* Soft shadow */
+    -fx-effect: dropshadow(gaussian, rgba(255, 130, 180, 0.7), 20, 0.6, 0, 0);
+}
+
+/* SPARKLES AROUND RING */
+
+.sparkle {
+    -fx-opacity: 0.9;
+    -fx-effect: dropshadow(gaussian, white, 18, 0.9, 0, 0);
+}
+
+/*  INNER EMOJI */
+
+#moodEmoji {
+    -fx-font-size: 38px;
+    -fx-text-alignment: center;
+    -fx-effect: dropshadow(gaussian, rgba(255,255,255,0.8), 12, 0.6, 0, 0);
+}
