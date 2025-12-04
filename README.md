@@ -10,6 +10,21 @@ Each user can create an account, keep a private journal, and share calendar even
 ## Folder Structure
 ```
 team-project-calendar-planner/
+├─ .vscode
+│ ├─ settings.json
+│
+├─ data
+│ ├─ R-leen
+│ │ └─ journal.csv
+│ ├─ alex
+│ │ └─ journal.csv
+│ ├─ benthany
+│ │ └─ journal.csv
+│ ├─ breeze
+│ │ └─ journal.csv
+│ ├─ cody
+│ │ └─ journal.csv
+│ │
 ├─ overbooked/ ← main project folder
 │ ├─ data/ ← runtime storage (created automatically)
 │ │
@@ -26,11 +41,16 @@ team-project-calendar-planner/
 │ │    └─ TaskManager.java
 │ │
 │ └─ out/ ← compiler output (created by javac -d)
-│
-└─ README.md ← this file
+│ ├─ -d
+│ ├─ .DS_Store
+│ ├─ .gitignore
+│ ├─  README.md ← this file
+└─ overbooked.db <- 
 ```
 
 ---
+## Clone
+
 
 ## How to Compile and Run
 From the repo root (`team-project-calendar-planner/`):
@@ -70,6 +90,7 @@ users/<username>/tasks.csv and users/<username>/events.csv can be added later.
 
 
 You don’t need to create these files manually.
+
 
 
 
