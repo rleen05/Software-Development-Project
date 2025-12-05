@@ -73,7 +73,8 @@ team-project-calendar-planner/
 ---
 
 ## Needed
-
+You need to download the sqlite-jdbc-3.51.0.0.jar for the database(users)
+Also download 
 
 
 ## Clone
@@ -117,6 +118,7 @@ users/<username>/journal.csv for each user’s journal.
 users/<username>/tasks.csv for each user’s tasks.
 
 You don’t need to create these files manually.
+
 
 
 
