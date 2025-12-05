@@ -10,8 +10,6 @@ Each user can create an account, keep a private journal, and see tasks in the ca
 ## Folder Structure
 ```
 team-project-calendar-planner/
-├─ .vscode
-│ ├─ settings.json
 │
 ├─ data
 │ ├─ R-leen
@@ -28,6 +26,8 @@ team-project-calendar-planner/
 ├─ overbooked/ ← main project folder
 │ ├─ data/ ← runtime storage (created automatically)
 │ │
+│ ├─ lib/ <- contains the sqlite jar file
+│ │
 │ ├─ resources/ ← design assets (FXML, CSS, images)
 │ │
 │ ├─ src/ ← Java source root
@@ -36,15 +36,38 @@ team-project-calendar-planner/
 │ │    ├─ Event.java
 │ │    ├─ JournalEntry.java
 │ │    ├─ JournalManager.java
+│ │    ├─ .gitignore
+│ │    ├─ AppContext.java
+│ │    ├─ AppController.java
+│ │    ├─ AuthService.java
+│ │    ├─ DatabaseManager.java
+│ │    ├─ DayController.java
+│ │    ├─ DbTest.java
+│ │    ├─ JournalController.java
+│ │    ├─ JournalStore.java
+│ │    ├─ LoginController.java
+│ │    ├─ MonthController.java
+│ │    ├─PasswordUtil.java
+│ │    ├─ RegisterController.java
+│ │    ├─ ResetPasswordController.java
+│ │    ├─ SettingsController.java
+│ │    ├─ TaskController.java
+│ │    ├─ Theme.java
+│ │    ├─ ThemeManager.java
+│ │    ├─ UIChips.java
+│ │    ├─ User.java
+│ │    ├─ UserDao.java
+│ │    ├─ UserStore.java
+│ │    ├─ UserStoreTest.java
+│ │    ├─ WeeklyController.java
 │ │    ├─ Main.java
 │ │    ├─ Task.java
 │ │    └─ TaskManager.java
 │ │
 │ └─ out/ ← compiler output (created by javac -d)
-│ ├─ -d
 │ ├─ .gitignore
 │ ├─  README.md ← this file
-└─ overbooked.db <- 
+└─ overbooked.db <- database
 ```
 
 ---
@@ -52,7 +75,9 @@ team-project-calendar-planner/
 ## Needed
 
 
+
 ## Clone
+git clone 
 
 
 ## How to Compile and Run
@@ -85,14 +110,14 @@ java -cp overbooked/out overbooked.Main
 ## Data Notes
 The program creates files in overbooked/data/ automatically:
 
-users.csv for login/registration.
+The applications user database"
 
 users/<username>/journal.csv for each user’s journal.
 
-users/<username>/tasks.csv and users/<username>/events.csv can be added later.
-
+users/<username>/tasks.csv for each user’s tasks.
 
 You don’t need to create these files manually.
+
 
 
 
