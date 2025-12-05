@@ -42,7 +42,6 @@ team-project-calendar-planner/
 │ │
 │ └─ out/ ← compiler output (created by javac -d)
 │ ├─ -d
-│ ├─ .DS_Store
 │ ├─ .gitignore
 │ ├─  README.md ← this file
 └─ overbooked.db <- 
@@ -90,6 +89,7 @@ users/<username>/tasks.csv and users/<username>/events.csv can be added later.
 
 
 You don’t need to create these files manually.
+
 
 
 
