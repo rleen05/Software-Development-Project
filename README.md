@@ -3,7 +3,7 @@
 
 Overbooked is a group project for CS3710.  
 It’s a calendar + planner + to-do list + private mood journal.  
-Each user can create an account, keep a private journal, and share calendar events with others.
+Each user can create an account, keep a private journal, and see tasks in the calendar.
 
 ---
 
@@ -42,13 +42,16 @@ team-project-calendar-planner/
 │ │
 │ └─ out/ ← compiler output (created by javac -d)
 │ ├─ -d
-│ ├─ .DS_Store
 │ ├─ .gitignore
 │ ├─  README.md ← this file
 └─ overbooked.db <- 
 ```
 
 ---
+
+## Needed
+
+
 ## Clone
 
 
@@ -90,6 +93,8 @@ users/<username>/tasks.csv and users/<username>/events.csv can be added later.
 
 
 You don’t need to create these files manually.
+
+
 
 
 
