@@ -74,7 +74,7 @@ team-project-calendar-planner/
 
 ## Needed
 - A unix/Linux based system or windows
-- You need to download the sqlite-jdbc-3.51.0.0.jar for the database(users)
+- You need to download the sqlite-jdbc-3.51.0.0.jar for the database(users) or add the path to your compile command(Mac)
 - Also download the JavaFX SDK files(jar) we used javafx-sdk-21.0.8 
 
 
@@ -124,6 +124,7 @@ You don’t need to create these files manually.
 
 # Wiki Home Page
 All of the  information about Overbooked can be found in the wiki!
+
 
 
 
