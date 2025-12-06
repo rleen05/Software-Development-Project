@@ -88,7 +88,7 @@ From the repo root (`team-project-calendar-planner/`):
 
 **Windows(powershell/CMD):**
 ```powershell
-javac -d overbooked\out overbooked\src\overbooked\*.java
+javac --module-path "$env:JAVAFX" --add-modules javafx.controls,javafx.fxml,javafx.graphics -d overbooked\out overbooked\src\overbooked\*.java
  ```
 
 **Mac/Linux(Terminal):**
@@ -100,7 +100,7 @@ javac -d overbooked/out overbooked/src/overbooked/*.java
 
 **Windows(powershell/CMD):**
 ```powershell
-java -cp overbooked\out overbooked.Main
+java --module-path "$env:JAVAFX" --add-modules javafx.controls,javafx.fxml,javafx.graphics -cp "overbooked\out;overbooked\resources;overbooked\lib\*" overbooked.Main
 ```
 
 **Mac/Linux(Terminal):**
@@ -118,6 +118,7 @@ users/<username>/journal.csv for each user’s journal.
 users/<username>/tasks.csv for each user’s tasks.
 
 You don’t need to create these files manually.
+
 
 
 
