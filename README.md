@@ -73,12 +73,15 @@ team-project-calendar-planner/
 ---
 
 ## Needed
+A unix/Linux based system or windows
 You need to download the sqlite-jdbc-3.51.0.0.jar for the database(users)
-Also download 
+Also download the JavaFX SDK files(jar) we used javafx-sdk-21.0.8 
 
 
-## Clone
-git clone 
+## Clone the repository
+```
+git clone https://github.com/NMSU-CS-CS371/team-project-calendar-planner.git
+ ```
 
 
 ## How to Compile and Run
@@ -118,6 +121,12 @@ users/<username>/journal.csv for each user’s journal.
 users/<username>/tasks.csv for each user’s tasks.
 
 You don’t need to create these files manually.
+
+# Wili Home Page
+All of the  information about Overbooked can be found in the wiki!
+
+
+
 
 
 
